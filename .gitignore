@@ -1,0 +1,23 @@
+# Large binary release files - these should be built, not committed
+/releases/linux/Agrotax.AppImage
+/releases/linux/Agrotax.deb
+/releases/windows/Agrotax.exe
+/releases/linux/Agrotax-Portable/
+
+# Squashfs root directory (extracted AppImage)
+squashfs-root/
+
+# Git LFS tracking (if enabled later)
+*.lfsobject
+
+# Node modules
+node_modules/
+app/node_modules/
+
+# Build artifacts
+build/
+app/build/
+
+# Environment files
+API/.env
+app/.env
