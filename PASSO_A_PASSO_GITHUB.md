@@ -107,7 +107,7 @@ No painel do Render, abra o serviço do AgroTax → **Settings** e confira:
 Em **Environment** adicione `NODE_ENV` = `production`. Para consultar os contatos, adicione também `TOKEN_ADMIN`
 com um valor longo e aleatório (gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
 
-Clique em **Manual Deploy → Deploy latest commit** e espere. Depois teste https://agrotax.onrender.com.
+Clique em **Manual Deploy → Deploy latest commit** e espere. Depois teste https://agrotax-2-0-bts.onrender.com/.
 
 > ⚠️ No plano gratuito do Render o banco SQLite volta ao inicial a cada deploy. Para a apresentação isso é
 > aceitável; a documentação explica como resolver.

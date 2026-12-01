@@ -3,10 +3,10 @@
   "appName": "AGROTAX",
   "webDir": "shared/web",
   "server": {
-    "url": "https://agrotax.onrender.com",
+    "url": "https://agrotax-2-0-bts.onrender.com/",
     "androidScheme": "https",
     "allowNavigation": [
-      "agrotax.onrender.com",
+      "agrotax-2-0-bts.onrender.com",
       "localhost",
       "127.0.0.1"
     ],

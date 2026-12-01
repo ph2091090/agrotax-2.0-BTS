@@ -8,7 +8,7 @@
 | **Disciplina / Professor** | **[PREENCHER]** |
 | **Equipe** | **[PREENCHER: nome e função de cada integrante]** |
 | **Repositório** | **[PREENCHER: link do GitHub]** |
-| **Protótipo online** | https://agrotax.onrender.com |
+| **Protótipo online** | https://agrotax-2-0-bts.onrender.com/ |
 | **Idioma** | Português Brasileiro (pt-BR) |
 | **Referências** | PMBOK Guide 7ª Ed. (escopo, EAP, partes interessadas, riscos); ISO/IEC/IEEE 29148:2018 (requisitos); ISO/IEC 25010 (qualidade de produto) |
 | **Documentos relacionados** | `requisitos_de_usuario.md` (RU/UC), `historias_de_usuario.md` (HU), `requisitos_de_sistema.md` (RSF/RNF/L), `plano_de_testes.md`, `matriz_de_rastreabilidade.md` |

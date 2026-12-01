@@ -39,8 +39,9 @@ Executar sempre a partir da raiz `/home/ifmt-aluno/Downloads/agrotax-2.0-BTS-mai
 
 ## Observações
 
-- A URL usada pelos clientes é exclusivamente `https://agrotax.onrender.com`, extraída de `README.md`.
+- A URL usada pelos clientes é exclusivamente `https://agrotax-2-0-bts.onrender.com/`, extraída de `README.md`. Em Linux, o lançador `Agrotax-Linux` também define `AGROTAX_URL` para que o binário portátil já existente use o endereço correto.
 - Nenhum banco de dados foi copiado para os aplicativos; eles consomem a API original.
+- Em 01/12/2026 a publicação em `https://agrotax-2-0-bts.onrender.com/` servia apenas os arquivos estáticos: `/api/saude`, `/api/produtos`, `/api/guia`, `/api/tributos` e `/api/calculos` respondiam 404. A calculadora, o guia, o contato e o painel só voltam a operar quando o serviço no Render for configurado como Web Service (Root Directory `API`, Build `npm install`, Start `npm start`).
 - O token administrativo continua no servidor; nenhum segredo é embutido nos clientes.
 - APK release e executáveis Windows não possuem assinatura de publicação. É necessário keystore Android e certificado Authenticode para distribuição pública.
 - O instalador Windows usa `%LOCALAPPDATA%\AGROTAX`, não exige administrador e cria atalhos em Área de Trabalho e Menu Iniciar.

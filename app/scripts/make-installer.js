@@ -14,6 +14,9 @@ const icon = path.join(raizApp, 'assets/icons/agrotax.ico');
 const nsis = path.join(raizApp, '.toolchain/nsis');
 const makensis = path.join(nsis, 'usr/bin/makensis');
 const nsisShare = path.join(nsis, 'usr/share');
+const nsisWindows = process.env.NSIS_PATH || path.join(raizApp, '.toolchain/nsis-windows');
+const makensisWindows = process.env.MAKENSIS ||
+  (fs.existsSync(path.join(nsisWindows, 'makensis.exe')) ? path.join(nsisWindows, 'makensis.exe') : nsisWindows);
 
 const versao = {
   maior: 2,
@@ -81,6 +84,22 @@ function gerarScript() {
 }
 
 function compilar() {
+  if (process.platform === 'win32') {
+    if (!fs.existsSync(makensisWindows)) {
+      throw new Error('NSIS do Windows não encontrado. Defina NSIS_PATH com a pasta do NSIS ou MAKENSIS com o executável.');
+    }
+    const resultado = spawnSync(makensisWindows, [script], {
+      cwd: raizApp,
+      stdio: 'inherit',
+      env: Object.assign({}, process.env),
+    });
+    if (resultado.status !== 0) throw new Error('makensis falhou (código ' + resultado.status + ').');
+    if (!fs.existsSync(instalador)) throw new Error('Instalador não foi gerado: ' + instalador);
+    return marcaExecutavel(instalador, icon, versao).then(() => {
+      console.log('[agrotax] ' + path.relative(raizProjeto, instalador));
+    });
+  }
+
   const args = [
     '--ro-bind', '/', '/',
     '--bind', nsisShare, '/usr/share',
@@ -104,7 +123,7 @@ function compilar() {
 
 async function main() {
   if (!fs.existsSync(desempacotado)) throw new Error('Pasta win-unpacked não encontrada.');
-  if (!fs.existsSync(makensis)) throw new Error('NSIS local não encontrado em ' + nsis);
+  if (process.platform !== 'win32' && !fs.existsSync(makensis)) throw new Error('NSIS local não encontrado em ' + nsis);
   const exe = prepararPayload();
   await marcaExecutavel(exe, icon, versao);
   gerarScript();

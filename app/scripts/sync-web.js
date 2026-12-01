@@ -33,6 +33,8 @@ const origem = path.join(raizApp, 'shared');
 for (const arquivo of ['css/app-adapter.css', 'mobile/adapter.js', 'mobile/offline.html', 'mobile/fallback.html']) {
   fs.copyFileSync(path.join(origem, arquivo), path.join(destino, path.basename(arquivo)));
 }
+// Nomes antigos e novos convivem para que APKs já compilados continuem aplicando o CSS.
+fs.copyFileSync(path.join(origem, 'css/app-adapter.css'), path.join(destino, 'adapter.css'));
 fs.copyFileSync(path.join(destino, 'fallback.html'), path.join(raizApp, 'shared/web/index.html'));
 
 console.log(`[agrotax] URL ativa: ${url}`);

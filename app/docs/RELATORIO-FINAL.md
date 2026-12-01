@@ -9,7 +9,7 @@ Transformar o site AGROTAX existente em clientes para Android, Windows e Linux/U
 - **Android:** Capacitor 6, pacote `br.com.agrotax.app`, WebView com `MainActivity` customizada.
 - **Windows:** Electron 30 com Electron Builder 24, executável portátil e instalador NSIS, isolamento de contexto, sandbox e `nodeIntegration` desativado.
 - **Linux/Ubuntu:** o mesmo cliente Electron gera pacote `.deb` amd64 e AppImage x86_64, com ícones hicolor e atalho de aplicativo.
-- **Backend:** nenhuma duplicação. Os clientes consomem a API original em `https://agrotax.onrender.com`.
+- **Backend:** nenhuma duplicação. Os clientes consomem a API original em `https://agrotax-2-0-bts.onrender.com/`.
 - **Autenticação:** token administrativo permanece no servidor e é guardado nos clientes desktop com `safeStorage`; no Android permanece no `sessionStorage` da WebView.
 - **URL:** apenas a URL documentada em `README.md:9` foi utilizada; nenhum endpoint foi inventado.
 - **Build Windows sem Wine:** como o ambiente não possui Wine funcional, o Electron Builder foi configurado para gerar somente o executável portátil sem edição de PE. Ícone e metadados de versão foram aplicados com `resedit`, e o instalador foi compilado com NSIS Linux local.
@@ -67,7 +67,7 @@ Transformar o site AGROTAX existente em clientes para Android, Windows e Linux/U
 - O `.deb` não é assinado com chave GPG; para um repositório APT público seria necessário assinar o pacote.
 - Não foi possível executar o APK em um dispositivo Android ou instalar o EXE em uma máquina Windows dentro deste ambiente; a validação foi estrutural e de build.
 - O AppImage exige `libfuse2` no Ubuntu; sem ele, use `Agrotax-Linux` ou `./Agrotax.AppImage --appimage-extract-and-run`.
-- O funcionamento completo depende da API em produção estar disponível em `https://agrotax.onrender.com`.
+- O funcionamento completo depende da API em produção estar disponível em `https://agrotax-2-0-bts.onrender.com/`.
 - Permissões de câmera, notificações e rede são solicitadas somente quando o recurso é usado.
 - O instalador Windows é por usuário e instala em `%LOCALAPPDATA%\AGROTAX`; instalação por máquina exigiria elevação de privilégio.
 - Em Linux sem keyring, a criptografia `safeStorage` pode ficar indisponível; o token administrativo não é persistido nesse caso.

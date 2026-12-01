@@ -6,7 +6,7 @@ O **AgroTax** é uma calculadora de estimativa tributária para o agronegócio. 
 
 > ⚠️ **Atenção**: Os resultados são **estimativas** e as alíquotas iniciais são **exemplos**. Não substituem a análise de um contador.
 
-- **Demo**: https://agrotax.onrender.com
+- **Demo**: https://agrotax-2-0-bts.onrender.com/
 - **Arquitetura**: API REST em Express + Front-end HTML/CSS/JS
 - **Banco de dados**: SQLite com 4 tabelas
 

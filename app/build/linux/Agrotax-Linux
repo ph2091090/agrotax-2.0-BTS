@@ -1,4 +1,5 @@
 #!/usr/bin/env bash
 set -euo pipefail
 BASE="$(cd "$(dirname "$0")" && pwd)"
+export AGROTAX_URL="${AGROTAX_URL:-https://agrotax-2-0-bts.onrender.com/}"
 exec "$BASE/Agrotax-Portable/agrotax-apps" --disable-gpu --disable-dev-shm-usage "$@"

@@ -37,7 +37,7 @@ public class MainActivity extends BridgeActivity {
 
     private void aplicarAdaptacao(WebView webView) {
         try {
-            final String css = lerAsset("public/mobile/adapter.css");
+            final String css = lerAsset("public/mobile/app-adapter.css");
             final String js = lerAsset("public/mobile/adapter.js");
             final String script =
                 "(function(){"

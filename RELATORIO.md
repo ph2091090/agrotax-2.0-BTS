@@ -4,7 +4,7 @@
 **Versão:** 2.1.0 (changelog) / pacote `agrotax-api` 2.0.0  
 **Data do relatório:** 24/11/2026  
 **Repositório:** https://github.com/ph2091090/agrotax-2.0-BTS  
-**Demo:** https://agrotax.onrender.com  
+**Demo:** https://agrotax-2-0-bts.onrender.com/
 
 > ⚠️ Os resultados são **estimativas** e as alíquotas iniciais são **exemplos**. Não substituem a análise de um contador.
 

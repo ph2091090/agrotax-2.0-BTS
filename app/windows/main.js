@@ -17,7 +17,7 @@ function lerConfig() {
     try { return JSON.parse(fs.readFileSync(local, 'utf8')); } catch (e) { /* tenta o próximo */ }
   }
   return {
-    productionUrl: 'https://agrotax.onrender.com',
+    productionUrl: 'https://agrotax-2-0-bts.onrender.com/',
     developmentUrl: 'http://localhost:3000',
     environment: 'production',
     externalLinkAllowlist: [],

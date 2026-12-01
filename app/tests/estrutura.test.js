@@ -6,19 +6,23 @@ const path = require('path');
 const raiz = path.resolve(__dirname, '..');
 const raizProjeto = path.resolve(raiz, '..');
 const ler = (arquivo) => fs.readFileSync(path.join(raiz, arquivo), 'utf8');
+const urlOficial = 'https://agrotax-2-0-bts.onrender.com/';
 
 test('configuração usa a URL oficial documentada no README original', () => {
   const config = JSON.parse(ler('shared/config/app.config.json'));
   const readme = fs.readFileSync(path.join(raizProjeto, 'README.md'), 'utf8');
-  assert.equal(config.productionUrl, 'https://agrotax.onrender.com');
+  assert.equal(config.productionUrl, urlOficial);
   assert.ok(readme.includes(config.productionUrl));
+  for (const origem of config.externalLinkAllowlist) {
+    if (origem.includes('onrender.com')) assert.equal(origem, urlOficial);
+  }
 });
 
 test('pacote Android é br.com.agrotax.app', () => {
   const config = JSON.parse(ler('capacitor.config.json'));
   assert.equal(config.appId, 'br.com.agrotax.app');
   assert.equal(config.appName, 'AGROTAX');
-  assert.equal(config.server.url, 'https://agrotax.onrender.com');
+  assert.equal(config.server.url, urlOficial);
   assert.match(ler('android/app/build.gradle'), /applicationId "br\.com\.agrotax\.app"/);
 });
 
@@ -28,6 +32,15 @@ test('MainActivity aplica CSS e JS adaptativos e trata erro de conexão', () => 
   assert.match(codigo, /evaluateJavascript/);
   assert.match(codigo, /onBackPressed/);
   assert.match(codigo, /avisarSemConexao/);
+});
+
+test('MainActivity lê o CSS com o nome gerado pelo sync-web', () => {
+  const codigo = ler('android/app/src/main/java/br/com/agrotax/app/MainActivity.java');
+  const sync = ler('scripts/sync-web.js');
+  assert.match(codigo, /lerAsset\("public\/mobile\/app-adapter\.css"\)/);
+  assert.match(sync, /'css\/app-adapter\.css'/);
+  assert.ok(fs.existsSync(path.join(raiz, 'shared/web/mobile/app-adapter.css')));
+  assert.ok(fs.existsSync(path.join(raiz, 'shared/web/mobile/adapter.css')));
 });
 
 test('adapter mobile expõe câmera, galeria, arquivos, compartilhamento e notificações', () => {
@@ -110,6 +123,13 @@ test('marcação de PE e instalador usam ferramentas locais', () => {
   assert.match(instalador, /Section "Uninstall"/);
 });
 
+test('instalador Windows usa NSIS nativo sem bwrap', () => {
+  const codigo = ler('scripts/make-installer.js');
+  assert.match(codigo, /process\.platform === 'win32'/);
+  assert.match(codigo, /makensisWindows/);
+  assert.match(codigo, /NSIS_PATH/);
+});
+
 test('build Linux gera .deb e AppImage com metadados oficiais', () => {
   const pkg = JSON.parse(ler('package.json'));
   assert.deepEqual(pkg.build.linux.target, [
@@ -117,7 +137,7 @@ test('build Linux gera .deb e AppImage com metadados oficiais', () => {
     { target: 'AppImage', arch: ['x64'] },
   ]);
   assert.equal(pkg.build.linux.maintainer, 'AgroTax');
-  assert.equal(pkg.homepage, 'https://agrotax.onrender.com');
+  assert.equal(pkg.homepage, urlOficial);
   const codigo = ler('scripts/build-linux.js');
   assert.ok(codigo.includes('Agrotax.deb'));
   assert.ok(codigo.includes('Agrotax.AppImage'));

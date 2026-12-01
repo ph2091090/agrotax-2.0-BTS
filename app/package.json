@@ -3,7 +3,7 @@
   "version": "2.1.0",
   "private": true,
   "description": "Clients Android, Windows e Linux/Ubuntu do AgroTax (reaproveitam a API e o site originais)",
-  "homepage": "https://agrotax.onrender.com",
+  "homepage": "https://agrotax-2-0-bts.onrender.com/",
   "author": "AgroTax",
   "scripts": {
     "assets": "node scripts/generate-assets.js",
