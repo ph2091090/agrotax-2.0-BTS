@@ -1,6 +1,9 @@
 -- ATENÇÃO: produtos e alíquotas abaixo são EXEMPLOS para demonstração.
 -- Confirme os valores com um contador antes de usar de verdade.
 -- A coluna "fonte" identifica a origem do dado; as regras iniciais NÃO são legislação vigente.
+-- Os PREÇOS ficam em branco de propósito: o sistema não inventa preços de mercado.
+-- Cadastre os valores reais em /admin-produtos.html (ou POST/PATCH /api/admin/produtos)
+-- depois de confirmar com o fornecedor. Confirme também o NCM com um contador.
 
 INSERT OR IGNORE INTO produtos (nome, ncm, descricao, categoria, unidade_medida) VALUES
   ('Soja em grão',     '1201.90.00', 'Grão de soja para comercialização.',              'Grãos',        'kg'),

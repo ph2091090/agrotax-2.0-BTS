@@ -1,0 +1,28 @@
+  ÔÇó electron-builder  version=24.13.3 os=10.0.19045
+  ÔÇó loaded configuration  file=package.json ("build" field)
+  ÔÇó packaging       platform=win32 arch=x64 electron=30.5.1 appOutDir=build\windows\win-unpacked
+  ÔÇó building        target=portable file=build\windows\Agrotax.exe archs=x64
+[agrotax] ├¡cone e vers├úo aplicados: Agrotax.exe
+Processing config: F:\downloads\agrotax-2.0-BTS-main\agrotax-2.0-BTS-main\app\.toolchain\nsis-windows\nsisconf.nsh
+Processing script file: "F:\downloads\agrotax-2.0-BTS-main\agrotax-2.0-BTS-main\app\build\windows\agrotax-setup.nsi" (ACP)
+
+Processed 1 file, writing output (x86-unicode):
+
+Output: "F:\downloads\agrotax-2.0-BTS-main\agrotax-2.0-BTS-main\app\build\windows\Agrotax-Setup.exe"
+Install: 2 pages (128 bytes), 1 section (2072 bytes), 90 instructions (2520 bytes), 145 strings (4066 bytes), 1 language table (230 bytes).
+Uninstall: 2 pages (192 bytes), 1 section (2072 bytes), 7 instructions (196 bytes), 56 strings (1836 bytes), 1 language table (218 bytes).
+
+Using lzma (compress whole) compression.
+
+EXE header size:               40960 / 38912 bytes
+Install code:                          (9408 bytes)
+Install data:                          (267199474 bytes)
+Uninstall code+data:                   (7654 bytes)
+Compressed data:            79485303 / 267216536 bytes
+CRC (0xCE884233):                  4 / 4 bytes
+
+Total size:                 79526267 / 267255452 bytes (29.7%)
+[agrotax] app\build\windows\Agrotax-Setup.exe
+[agrotax] app\build\windows\Agrotax.exe
+[agrotax] app\build\windows\Agrotax-Setup.exe
+[agrotax] Build Windows conclu├¡do. N├úo reeditar os .exe finais.

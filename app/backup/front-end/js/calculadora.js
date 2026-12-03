@@ -1,6 +1,7 @@
 import { api, esc, dinheiro, porcento, aviso } from './utilitarios.js';
 import { t, textoServidor, aoTraduzir } from './i18n.js';
 import { baixarCsv, imprimir, copiar } from './exportar.js';
+import { CATALOGO_PADRAO, simularLocal } from './calculo-local.mjs';
 
 // Valores enviados à API são sempre em português (a API os valida assim).
 const REGIMES = ['Lucro Presumido', 'Lucro Real', 'Simples Nacional', 'Produtor Rural PF'];
@@ -13,7 +14,7 @@ export async function iniciarCalculadora() {
   const selectProduto = document.getElementById('produto');
   const detalheProduto = document.getElementById('detalhe-produto');
 
-  const estado = { produtos: null, erroProdutos: false, calculando: false, resultado: null, erro: null };
+  const estado = { produtos: null, erroProdutos: false, offline: false, calculando: false, resultado: null, erro: null };
 
   function montarRegimes() {
     const seletor = document.getElementById('regime');
@@ -88,6 +89,7 @@ export async function iniciarCalculadora() {
     });
 
     caixa.innerHTML = `${cabecalho}
+      ${r.offline ? `<p class="faixa faixa-aviso">${esc(t('calc.offline'))}</p>` : ''}
       <div class="total">${dinheiro(r.totalCentavos)}</div>
       <p class="meta">${t('calc.carga', { carga: porcento(r.cargaTributaria), valor: dinheiro(r.valorCentavos) })}<br>${t('calc.liquido', { valor: dinheiro(r.liquidoCentavos) })}</p>
       <ul class="linhas">${linhas}</ul>
@@ -125,8 +127,10 @@ export async function iniciarCalculadora() {
   try {
     estado.produtos = await api('/produtos');
   } catch (e) {
-    estado.erroProdutos = true;
-    aviso(textoServidor(e.message));
+    // Sem servidor: continua funcionando com o catálogo local de exemplo.
+    estado.offline = true;
+    estado.produtos = CATALOGO_PADRAO.produtos;
+    aviso(t('calc.offline_produtos'));
   }
   montarProdutos();
 
@@ -146,8 +150,20 @@ export async function iniciarCalculadora() {
       estado.resultado = await api('/calculos', { metodo: 'POST', corpo });
       estado.erro = null;
     } catch (e) {
-      estado.resultado = null;
-      estado.erro = e.message; // guardado na fonte: o redesenho traduz no idioma vigente
+      if (e.semConexao) {
+        // Servidor fora do ar/404: calcula localmente com as mesmas regras de exemplo.
+        try {
+          estado.resultado = simularLocal(corpo);
+          estado.erro = null;
+          estado.offline = true;
+        } catch (falhaLocal) {
+          estado.resultado = null;
+          estado.erro = falhaLocal.message;
+        }
+      } else {
+        estado.resultado = null;
+        estado.erro = e.message; // guardado na fonte: o redesenho traduz no idioma vigente
+      }
     } finally {
       estado.calculando = false;
       botao.disabled = false;

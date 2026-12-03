@@ -1,0 +1,90 @@
+TAP version 13
+# Subtest: configura├º├úo usa a URL oficial documentada no README original
+ok 1 - configura├º├úo usa a URL oficial documentada no README original
+  ---
+  duration_ms: 3.8668
+  ...
+# Subtest: pacote Android ├® br.com.agrotax.app
+ok 2 - pacote Android ├® br.com.agrotax.app
+  ---
+  duration_ms: 1.0058
+  ...
+# Subtest: MainActivity aplica CSS e JS adaptativos e trata erro de conex├úo
+ok 3 - MainActivity aplica CSS e JS adaptativos e trata erro de conex├úo
+  ---
+  duration_ms: 0.775
+  ...
+# Subtest: MainActivity l├¬ o CSS com o nome gerado pelo sync-web
+ok 4 - MainActivity l├¬ o CSS com o nome gerado pelo sync-web
+  ---
+  duration_ms: 2.968
+  ...
+# Subtest: adapter mobile exp├Áe c├ómera, galeria, arquivos, compartilhamento e notifica├º├Áes
+ok 5 - adapter mobile exp├Áe c├ómera, galeria, arquivos, compartilhamento e notifica├º├Áes
+  ---
+  duration_ms: 2.1615
+  ...
+# Subtest: Electron mant├®m isolamento, sandbox e desativa nodeIntegration
+ok 6 - Electron mant├®m isolamento, sandbox e desativa nodeIntegration
+  ---
+  duration_ms: 0.8182
+  ...
+# Subtest: preload usa contextBridge e n├úo exp├Áe require
+ok 7 - preload usa contextBridge e n├úo exp├Áe require
+  ---
+  duration_ms: 1.2021
+  ...
+# Subtest: assets visuais foram gerados com assinaturas v├ílidas
+ok 8 - assets visuais foram gerados com assinaturas v├ílidas
+  ---
+  duration_ms: 3.0711
+  ...
+# Subtest: originais do site n├úo foram modificados pelo empacotamento
+ok 9 - originais do site n├úo foram modificados pelo empacotamento
+  ---
+  duration_ms: 1.877
+  ...
+# Subtest: sem segredos embutidos nos fontes dos aplicativos
+ok 10 - sem segredos embutidos nos fontes dos aplicativos
+  ---
+  duration_ms: 2.0935
+  ...
+# Subtest: build Windows n├úo depende de Wine e gera port├ítil + instalador
+ok 11 - build Windows n├úo depende de Wine e gera port├ítil + instalador
+  ---
+  duration_ms: 0.9925
+  ...
+# Subtest: marca├º├úo de PE e instalador usam ferramentas locais
+ok 12 - marca├º├úo de PE e instalador usam ferramentas locais
+  ---
+  duration_ms: 2.2936
+  ...
+# Subtest: instalador Windows usa NSIS nativo sem bwrap
+ok 13 - instalador Windows usa NSIS nativo sem bwrap
+  ---
+  duration_ms: 0.9675
+  ...
+# Subtest: artefatos finais Windows n├úo s├úo reescritos ap├│s a compila├º├úo
+ok 14 - artefatos finais Windows n├úo s├úo reescritos ap├│s a compila├º├úo
+  ---
+  duration_ms: 1.1013
+  ...
+# Subtest: build Linux gera .deb e AppImage com metadados oficiais
+ok 15 - build Linux gera .deb e AppImage com metadados oficiais
+  ---
+  duration_ms: 0.9349
+  ...
+# Subtest: Electron usa ├¡cones PNG no Linux e informa a plataforma real
+ok 16 - Electron usa ├¡cones PNG no Linux e informa a plataforma real
+  ---
+  duration_ms: 1.3827
+  ...
+1..16
+# tests 16
+# suites 0
+# pass 16
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 190.527

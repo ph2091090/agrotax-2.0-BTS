@@ -51,6 +51,8 @@
       "node_modules/**/*",
       "!**/node_modules/*/{CHANGELOG.md,README.md,readme.md}",
       "!**/node_modules/.bin",
+      "!**/node_modules/**/android/**",
+      "!**/node_modules/**/ios/**",
       "!**/*.map"
     ],
     "win": {

@@ -226,3 +226,22 @@ body, .topo, .marca, nav a, .cartao, .cartao-heroi, .painel, .resultado, .fichas
 .detalhe-produto:empty { display: none; }
 #guia-regras { margin-top: 8px; }
 #guia-regras .tabela td:last-child { white-space: normal; min-width: 220px; }
+
+/* ---------- Catálogo de produtos e painel administrativo ---------- */
+.produto-cartao { display: flex; flex-direction: column; gap: 8px; }
+.produto-imagem { width: 100%; height: 150px; object-fit: cover; border-radius: var(--raio-p); border: 1px solid var(--cor-borda); }
+.produto-meta { font-size: .78rem !important; text-transform: uppercase; letter-spacing: .04em; }
+.produto-preco { margin-top: auto; color: var(--cor-texto) !important; font-size: 1rem !important; }
+.produto-preco strong { color: var(--cor-primaria-texto); font-size: 1.15rem; }
+
+.botao-perigo { background: #b3261e; border: 1px solid #b3261e; color: #fff; }
+.botao-perigo:hover { background: #8f1d17; }
+
+label.linha { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+label.linha input { width: auto; }
+
+.faixa-aviso { display: block; background: #fff4d6; color: #6b4e00; border: 1px solid #f0d48a; border-radius: var(--raio-p); padding: 10px 12px; font-size: .85rem; }
+:root[data-tema='escuro'] .faixa-aviso { background: #3a2f12; color: #ffe6a3; border-color: #6b5620; }
+
+.tabela button + button { margin-left: 6px; }
+.tabela td, .tabela th { white-space: nowrap; }

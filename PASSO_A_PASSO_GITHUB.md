@@ -45,7 +45,7 @@ git checkout -b refatoracao
 ```bash
 cd API
 npm install
-npm test        # tem que mostrar: pass 37, fail 0
+npm test        # tem que mostrar: pass 40, fail 0
 npm run dev     # abra http://localhost:3000 e teste uma simulação e o formulário de contato
 ```
 
@@ -56,6 +56,34 @@ Depois percorra os casos manuais de `documento/plano_de_testes.md` e anote os re
 Pare o servidor com `Ctrl + C` e volte para a pasta principal: `cd ..`
 
 > Os arquivos `API/package-lock.json` e `app/package-lock.json` já existem; **envie-os também** (eles travam as versões).
+
+## 3.1 Reconstruir os instaladores Windows do zero
+
+Se o Setup acusar `NSIS Error: Installer integrity check has failed`, limpe somente os arquivos gerados do Windows e
+rode o build de novo. Não apague `app/build/android` nem `app/build/linux`.
+
+```powershell
+# PowerShell, na raiz do repositório
+Remove-Item -Recurse -Force `
+  app\build\windows\win-unpacked, `
+  app\build\windows\payload, `
+  app\build\windows\Agrotax.exe, `
+  app\build\windows\Agrotax-Setup.exe, `
+  app\build\windows\agrotax-setup.nsi, `
+  app\build\windows\builder-debug.yml -ErrorAction SilentlyContinue
+
+# Opcional: apenas se o cache do electron-builder estiver suspeito
+Remove-Item -Recurse -Force "$env:LOCALAPPDATA\electron-builder\Cache" -ErrorAction SilentlyContinue
+
+# Ajuste para a sua instalação do NSIS, se necessário
+$env:NSIS_PATH = 'C:\Program Files (x86)\NSIS'
+
+npm --prefix app install
+npm --prefix app run windows:build
+```
+
+O portátil é autoextraível: com um app de ~70 MB ele pode levar cerca de 30 s para mostrar a janela na primeira
+execução. Não reescreva os `.exe` finais depois do build: isso quebra o CRC do instalador.
 
 ## 4. Conferir que nada secreto vai junto
 
@@ -95,6 +123,10 @@ Na primeira vez o GitHub vai pedir login:
 
 ## 7. Atualizar o site no Render
 
+⚠️ O serviço precisa ser **Web Service**, não **Static Site**. Com Static Site o Render entrega só os arquivos de
+`front-end/` e todas as rotas `/api/*` respondem 404. Se o serviço atual estiver como Static Site, crie um Web Service
+novo apontando para este repositório (ou use o arquivo `render.yaml` via **New → Blueprint**) e depois ajuste o DNS.
+
 No painel do Render, abra o serviço do AgroTax → **Settings** e confira:
 
 | Campo | Valor |
@@ -105,10 +137,12 @@ No painel do Render, abra o serviço do AgroTax → **Settings** e confira:
 | Health Check Path | `/api/saude` |
 | Branch | a que você acabou de juntar (`main`) |
 
-Em **Environment** adicione `NODE_ENV` = `production`, `ARQUIVO_BANCO` = `/var/data/agrotax.db` e `SAL_REGISTRO`
-com um valor longo e aleatório. Para consultar os contatos, adicione também `TOKEN_ADMIN`
-(gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
-Para persistir os dados, monte um disco em `/var/data`; o `render.yaml` mostra a configuração.
+Em **Environment** adicione `NODE_ENV` = `production`, `NODE_VERSION` = `20.18.3`, `ARQUIVO_BANCO` = `/var/data/agrotax.db`
+e `SAL_REGISTRO` com um valor longo e aleatório. Para consultar os contatos, o painel e cadastrar produtos/preços,
+adicione também `TOKEN_ADMIN` (gere com
+`node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`). **Nunca coloque esse valor no código,
+no GitHub ou em arquivos públicos.** Para persistir os dados, monte um disco em `/var/data`; o `render.yaml` mostra
+a configuração.
 
 Clique em **Manual Deploy → Deploy latest commit** e espere. Depois teste https://agrotax-2-0-bts.onrender.com/
 e https://agrotax-2-0-bts.onrender.com/api/saude. Se a página abrir mas a API responder 404, o serviço ainda

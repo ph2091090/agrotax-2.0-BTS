@@ -1,22 +1,65 @@
 import { idiomaAtual, locale, t } from './i18n.js';
 
 // Em desenvolvimento com Live Server (porta 5500) a API roda em outra porta.
-export const API = location.port === '5500' ? 'http://localhost:3000/api' : '/api';
+// Em produção o backend e o site ficam na mesma origem. Se o backend estiver em
+// outro endereço, defina a URL na chave "agrotax-api-url" do localStorage,
+// no parâmetro ?api=https://... ou em window.AGROTAX_API_URL.
+function apiConfigurada() {
+  try {
+    const parametro = new URLSearchParams(location.search).get('api');
+    if (parametro) return parametro;
+    const salva = localStorage.getItem('agrotax-api-url');
+    if (salva) return salva;
+  } catch (e) {
+    /* localStorage bloqueado: segue o padrão */
+  }
+  return (typeof window !== 'undefined' && window.AGROTAX_API_URL) || '';
+}
 
-export async function api(caminho, { metodo = 'GET', corpo } = {}) {
-  const resp = await fetch(API + caminho, {
-    method: metodo,
-    body: corpo ? JSON.stringify(corpo) : undefined,
-    headers: {
-      'Content-Type': 'application/json',
-      // A API traduz as mensagens que ela própria gera.
-      'Accept-Language': idiomaAtual() === 'es' ? 'es' : 'pt-BR',
-    },
-  });
+function normalizarApi(valor) {
+  const base = String(valor || '').trim().replace(/\/+$/, '');
+  if (!base) return '';
+  return /\/api$/i.test(base) ? base : `${base}/api`;
+}
+
+const apiExterna = normalizarApi(apiConfigurada());
+export const API = apiExterna || (location.port === '5500' ? 'http://localhost:3000/api' : '/api');
+
+export async function api(caminho, { metodo = 'GET', corpo, tempoLimiteMs = 15000 } = {}) {
+  const controle = new AbortController();
+  const timer = setTimeout(() => controle.abort(), tempoLimiteMs);
+  let resp;
+  try {
+    resp = await fetch(API + caminho, {
+      method: metodo,
+      body: corpo ? JSON.stringify(corpo) : undefined,
+      signal: controle.signal,
+      headers: {
+        'Content-Type': 'application/json',
+        // A API traduz as mensagens que ela própria gera.
+        'Accept-Language': idiomaAtual() === 'es' ? 'es' : 'pt-BR',
+      },
+    });
+  } catch (erro) {
+    const falha = new Error(
+      erro && erro.name === 'AbortError'
+        ? t('util.tempo_esgotado')
+        : t('util.sem_conexao')
+    );
+    falha.semConexao = true;
+    throw falha;
+  } finally {
+    clearTimeout(timer);
+  }
   const json = await resp
     .json()
     .catch(() => ({ sucesso: false, erro: t('util.resposta_invalida') }));
-  if (!json.sucesso) throw new Error(json.erro || t('util.erro_inesperado'));
+  if (!json.sucesso) {
+    const falha = new Error(json.erro || t('util.erro_inesperado'));
+    falha.status = resp.status;
+    falha.semConexao = resp.status === 404 || resp.status >= 500;
+    throw falha;
+  }
   return json.dados;
 }
 

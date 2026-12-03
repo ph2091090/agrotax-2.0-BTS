@@ -18,6 +18,10 @@ const nsisWindows = process.env.NSIS_PATH || path.join(raizApp, '.toolchain/nsis
 const makensisWindows = process.env.MAKENSIS ||
   (fs.existsSync(path.join(nsisWindows, 'makensis.exe')) ? path.join(nsisWindows, 'makensis.exe') : nsisWindows);
 
+// A versão e o ícone do instalador são definidos no próprio script NSIS (VIProductVersion /
+// VIAddVersionKey / Icon). Não reescrever o .exe depois do makensis: isso invalida o CRC
+// interno e produz "NSIS Error: Installer integrity check has failed".
+
 const versao = {
   maior: 2,
   menor: 1,
@@ -51,6 +55,15 @@ function gerarScript() {
     'RequestExecutionLevel user',
     'Icon "' + icon + '"',
     'UninstallIcon "' + icon + '"',
+    'VIProductVersion "' + versao.texto + '"',
+    'VIAddVersionKey "CompanyName" "' + versao.empresa + '"',
+    'VIAddVersionKey "FileDescription" "' + versao.descricao + '"',
+    'VIAddVersionKey "FileVersion" "' + versao.texto + '"',
+    'VIAddVersionKey "InternalName" "' + versao.nomeInterno + '"',
+    'VIAddVersionKey "LegalCopyright" "' + versao.copyright + '"',
+    'VIAddVersionKey "OriginalFilename" "Agrotax-Setup.exe"',
+    'VIAddVersionKey "ProductName" "' + versao.produto + '"',
+    'VIAddVersionKey "ProductVersion" "' + versao.texto + '"',
     'Page directory',
     'Page instfiles',
     'UninstPage uninstConfirm',
@@ -95,9 +108,8 @@ function compilar() {
     });
     if (resultado.status !== 0) throw new Error('makensis falhou (código ' + resultado.status + ').');
     if (!fs.existsSync(instalador)) throw new Error('Instalador não foi gerado: ' + instalador);
-    return marcaExecutavel(instalador, icon, versao).then(() => {
-      console.log('[agrotax] ' + path.relative(raizProjeto, instalador));
-    });
+    console.log('[agrotax] ' + path.relative(raizProjeto, instalador));
+    return Promise.resolve();
   }
 
   const args = [
@@ -116,9 +128,8 @@ function compilar() {
   });
   if (resultado.status !== 0) throw new Error('makensis falhou (código ' + resultado.status + ').');
   if (!fs.existsSync(instalador)) throw new Error('Instalador não foi gerado: ' + instalador);
-  return marcaExecutavel(instalador, icon, versao).then(() => {
-    console.log('[agrotax] ' + path.relative(raizProjeto, instalador));
-  });
+  console.log('[agrotax] ' + path.relative(raizProjeto, instalador));
+  return Promise.resolve();
 }
 
 async function main() {

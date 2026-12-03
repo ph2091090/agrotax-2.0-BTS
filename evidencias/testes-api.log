@@ -1,0 +1,236 @@
+TAP version 13
+# Subtest: calcula ICMS, PIS e COFINS em centavos
+ok 1 - calcula ICMS, PIS e COFINS em centavos
+  ---
+  duration_ms: 4.6565
+  ...
+# Subtest: usa a regra vigente na data da opera├º├úo (lei mudou em 2027)
+ok 2 - usa a regra vigente na data da opera├º├úo (lei mudou em 2027)
+  ---
+  duration_ms: 0.7421
+  ...
+# Subtest: regra do produto vence a regra geral
+ok 3 - regra do produto vence a regra geral
+  ---
+  duration_ms: 0.5898
+  ...
+# Subtest: tributo sem regra vira 0 e avisa
+ok 4 - tributo sem regra vira 0 e avisa
+  ---
+  duration_ms: 0.715
+  ...
+# Subtest: arredonda sem erro de ponto flutuante
+ok 5 - arredonda sem erro de ponto flutuante
+  ---
+  duration_ms: 0.65
+  ...
+# Subtest: lista produtos cadastrados sem duplicar
+ok 6 - lista produtos cadastrados sem duplicar
+  ---
+  duration_ms: 4.6654
+  ...
+# Subtest: calcula e salva uma simula├º├úo (Produtor Rural PF vendendo)
+ok 7 - calcula e salva uma simula├º├úo (Produtor Rural PF vendendo)
+  ---
+  duration_ms: 5.849
+  ...
+# Subtest: rejeita entrada inv├ílida e produto inexistente
+ok 8 - rejeita entrada inv├ílida e produto inexistente
+  ---
+  duration_ms: 7.8685
+  ...
+# Subtest: guia fiscal traz os 6 tributos com faixa de al├¡quota
+ok 9 - guia fiscal traz os 6 tributos com faixa de al├¡quota
+  ---
+  duration_ms: 1.323
+  ...
+# Subtest: contato salva lead, ignora rob├┤ e lista s├│ com token
+ok 10 - contato salva lead, ignora rob├┤ e lista s├│ com token
+  ---
+  duration_ms: 1.3497
+  ...
+# Subtest: rota de leads exige o token correto
+ok 11 - rota de leads exige o token correto
+  ---
+  duration_ms: 2.2609
+  ...
+# Subtest: Accept-Language: espanhol ├® reconhecido, portugu├¬s e o resto caem no padr├úo
+ok 12 - Accept-Language: espanhol ├® reconhecido, portugu├¬s e o resto caem no padr├úo
+  ---
+  duration_ms: 3.7303
+  ...
+# Subtest: traduzir s├│ muda no espanhol e devolve textos desconhecidos como est├úo
+ok 13 - traduzir s├│ muda no espanhol e devolve textos desconhecidos como est├úo
+  ---
+  duration_ms: 0.3152
+  ...
+# Subtest: traduzirSimulacao troca s├│ os textos: valores e chaves ficam id├¬nticos
+ok 14 - traduzirSimulacao troca s├│ os textos: valores e chaves ficam id├¬nticos
+  ---
+  duration_ms: 7.8796
+  ...
+# Subtest: traduzirTributos traduz a descri├º├úo e mant├®m as al├¡quotas
+ok 15 - traduzirTributos traduz a descri├º├úo e mant├®m as al├¡quotas
+  ---
+  duration_ms: 1.4468
+  ...
+# Subtest: erro do controlador sai em espanhol quando o cliente pede
+ok 16 - erro do controlador sai em espanhol quando o cliente pede
+  ---
+  duration_ms: 0.9765
+  ...
+# Subtest: valida├º├úo e mensagem de contato tamb├®m seguem o idioma
+ok 17 - valida├º├úo e mensagem de contato tamb├®m seguem o idioma
+  ---
+  duration_ms: 0.9023
+  ...
+# [2026-12-03T23:36:43.928Z] 45bfeff5 GET /api/saude 200 10ms
+# Subtest: GET /api/saude responde 200
+ok 18 - GET /api/saude responde 200
+  ---
+  duration_ms: 81.2772
+  ...
+# [2026-12-03T23:36:43.954Z] 9a22d3ce GET /api/produtos 200 2ms
+# Subtest: cat├ílogo p├║blico lista os produtos de exemplo sem inventar pre├ºos
+ok 19 - cat├ílogo p├║blico lista os produtos de exemplo sem inventar pre├ºos
+  ---
+  duration_ms: 11.7549
+  ...
+# [2026-12-03T23:36:43.969Z] be827afb GET /api/produtos 200 2ms
+# [2026-12-03T23:36:43.975Z] bb5f1271 GET /api/produtos 200 1ms
+# [2026-12-03T23:36:43.985Z] c7d6b07c GET /api/produtos/busca 200 1ms
+# Subtest: pesquisa, filtro por categoria e pagina├º├úo funcionam
+ok 20 - pesquisa, filtro por categoria e pagina├º├úo funcionam
+  ---
+  duration_ms: 29.8167
+  ...
+# [2026-12-03T23:36:43.994Z] 970a7207 GET /api/admin/produtos 401 2ms
+# [2026-12-03T23:36:44.007Z] 405b05f5 GET /api/admin/produtos 401 2ms
+# [2026-12-03T23:36:44.014Z] 1e89a680 GET /api/admin/produtos 200 2ms
+# Subtest: rotas administrativas exigem token v├ílido
+ok 21 - rotas administrativas exigem token v├ílido
+  ---
+  duration_ms: 29.0955
+  ...
+# [2026-12-03T23:36:44.071Z] a9ad680f POST /api/admin/produtos 400 43ms
+# [2026-12-03T23:36:44.083Z] 2248b09b POST /api/admin/produtos 409 3ms
+# Subtest: valida├º├úo rejeita produto inv├ílido e NCM duplicado
+ok 22 - valida├º├úo rejeita produto inv├ílido e NCM duplicado
+  ---
+  duration_ms: 68.6222
+  ...
+# [2026-12-03T23:36:44.094Z] b04fa06e POST /api/admin/produtos 201 4ms
+# [2026-12-03T23:36:44.105Z] 8239445e GET /api/produtos/6 200 2ms
+# [2026-12-03T23:36:44.115Z] aaa4d6df PATCH /api/admin/produtos/6/preco 200 4ms
+# [2026-12-03T23:36:44.122Z] 693a51d8 GET /api/produtos/6/precos 200 3ms
+# [2026-12-03T23:36:44.132Z] 55f9a402 PUT /api/admin/produtos/6 200 3ms
+# [2026-12-03T23:36:44.137Z] 6042c91c GET /api/admin/produtos/estatisticas 200 2ms
+# [2026-12-03T23:36:44.144Z] ab1d1f61 DELETE /api/admin/produtos/6 200 2ms
+# [2026-12-03T23:36:44.149Z] 6e572e2c GET /api/produtos/6 404 1ms
+# [2026-12-03T23:36:44.153Z] 7631a8cf DELETE /api/admin/produtos/6 404 1ms
+# Subtest: CRUD completo: cria, l├¬, atualiza pre├ºo, hist├│rico e exclui
+ok 23 - CRUD completo: cria, l├¬, atualiza pre├ºo, hist├│rico e exclui
+  ---
+  duration_ms: 68.9954
+  ...
+# [2026-12-03T23:36:44.161Z] aa47aa01 POST /api/admin/produtos 201 2ms
+# [2026-12-03T23:36:44.170Z] ad6ea5dd DELETE /api/admin/produtos/7 200 1ms
+# [2026-12-03T23:36:44.174Z] 9b7035cc GET /api/produtos/7 404 1ms
+# [2026-12-03T23:36:44.177Z] 09ac10e1 GET /api/admin/produtos 200 1ms
+# Subtest: exclus├úo l├│gica desativa sem apagar e preserva hist├│rico
+ok 24 - exclus├úo l├│gica desativa sem apagar e preserva hist├│rico
+  ---
+  duration_ms: 24.4099
+  ...
+# [2026-12-03T23:36:44.186Z] f95e142a POST /api/calculos 201 3ms
+# [2026-12-03T23:36:44.246Z] 2837cb0e DELETE /api/admin/produtos/1 409 3ms
+# Subtest: produto com simula├º├úo n├úo pode ser apagado definitivamente
+ok 25 - produto com simula├º├úo n├úo pode ser apagado definitivamente
+  ---
+  duration_ms: 68.1001
+  ...
+# [2026-12-03T23:36:44.253Z] 3d77202d PATCH /api/admin/produtos/1/preco 400 2ms
+# Subtest: pre├ºo inv├ílido ├® rejeitado
+ok 26 - pre├ºo inv├ílido ├® rejeitado
+  ---
+  duration_ms: 6.5928
+  ...
+# Subtest: middleware grava o acesso, sem IP e sem query string, com idioma e rota normalizada
+ok 27 - middleware grava o acesso, sem IP e sem query string, com idioma e rota normalizada
+  ---
+  duration_ms: 13.8105
+  ...
+# Subtest: ignora /api/saude e arquivos est├íticos
+ok 28 - ignora /api/saude e arquivos est├íticos
+  ---
+  duration_ms: 1.2418
+  ...
+# Subtest: mesmo IP gera o mesmo hash e IPs diferentes geram hashes diferentes
+ok 29 - mesmo IP gera o mesmo hash e IPs diferentes geram hashes diferentes
+  ---
+  duration_ms: 0.5609
+  ...
+# Subtest: resumo conta total, visitantes ├║nicos, erros e idiomas
+ok 30 - resumo conta total, visitantes ├║nicos, erros e idiomas
+  ---
+  duration_ms: 3.6282
+  ...
+# Subtest: reten├º├úo apaga s├│ o que passou do prazo
+ok 31 - reten├º├úo apaga s├│ o que passou do prazo
+  ---
+  duration_ms: 1.0587
+  ...
+# Subtest: painel e CSV de acessos respondem com os dados
+ok 32 - painel e CSV de acessos respondem com os dados
+  ---
+  duration_ms: 2.38
+  ...
+# Subtest: CSV de leads neutraliza f├│rmulas e escapa aspas/ponto e v├¡rgula
+ok 33 - CSV de leads neutraliza f├│rmulas e escapa aspas/ponto e v├¡rgula
+  ---
+  duration_ms: 0.9865
+  ...
+# Subtest: gerarCsv: BOM, separador ; e quebra de linha CRLF
+ok 34 - gerarCsv: BOM, separador ; e quebra de linha CRLF
+  ---
+  duration_ms: 0.4655
+  ...
+# Subtest: CSV de simula├º├Áes lista a simula├º├úo com o nome do produto
+ok 35 - CSV de simula├º├Áes lista a simula├º├úo com o nome do produto
+  ---
+  duration_ms: 34.9314
+  ...
+# Subtest: simula├º├úo v├ílida passa
+ok 36 - simula├º├úo v├ílida passa
+  ---
+  duration_ms: 4.1249
+  ...
+# Subtest: simula├º├úo rejeita valores inv├ílidos
+ok 37 - simula├º├úo rejeita valores inv├ílidos
+  ---
+  duration_ms: 0.4997
+  ...
+# Subtest: lead v├ílido ├® normalizado
+ok 38 - lead v├ílido ├® normalizado
+  ---
+  duration_ms: 0.5903
+  ...
+# Subtest: lead rejeita e-mail inv├ílido e mensagem curta
+ok 39 - lead rejeita e-mail inv├ílido e mensagem curta
+  ---
+  duration_ms: 0.4283
+  ...
+# Subtest: lead detecta rob├┤ pelo campo escondido
+ok 40 - lead detecta rob├┤ pelo campo escondido
+  ---
+  duration_ms: 0.3117
+  ...
+1..40
+# tests 40
+# suites 0
+# pass 40
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 1255.071

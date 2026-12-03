@@ -3,15 +3,32 @@
 -- em API/iniciarBanco.js, para não perder bancos já existentes.
 
 CREATE TABLE IF NOT EXISTS produtos (
+  id               INTEGER PRIMARY KEY AUTOINCREMENT,
+  nome             TEXT NOT NULL,
+  ncm              TEXT NOT NULL UNIQUE,
+  descricao        TEXT NOT NULL DEFAULT '',
+  categoria        TEXT NOT NULL DEFAULT '',
+  unidade_medida   TEXT NOT NULL DEFAULT 'kg',
+  preco_centavos   INTEGER CHECK (preco_centavos IS NULL OR preco_centavos >= 0),
+  imagem_url       TEXT NOT NULL DEFAULT '',
+  ativo            INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)),
+  criado_em        TEXT NOT NULL DEFAULT (datetime('now')),
+  atualizado_em    TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_produtos_ativo ON produtos (ativo);
+CREATE INDEX IF NOT EXISTS idx_produtos_categoria ON produtos (categoria);
+
+-- Histórico de preços informados pelo administrador. O preço vigente também fica
+-- em produtos.preco_centavos para consulta rápida; esta tabela guarda o histórico.
+CREATE TABLE IF NOT EXISTS produto_precos (
   id             INTEGER PRIMARY KEY AUTOINCREMENT,
-  nome           TEXT NOT NULL,
-  ncm            TEXT NOT NULL UNIQUE,
-  descricao      TEXT,
-  categoria      TEXT,
-  unidade_medida TEXT NOT NULL DEFAULT 'kg',
-  ativo          INTEGER NOT NULL DEFAULT 1 CHECK (ativo IN (0, 1)),
+  produto_id     INTEGER NOT NULL REFERENCES produtos(id) ON DELETE CASCADE,
+  preco_centavos INTEGER NOT NULL CHECK (preco_centavos >= 0),
+  vigente_desde  TEXT NOT NULL DEFAULT (datetime('now')),
+  observacao     TEXT,
   criado_em      TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE INDEX IF NOT EXISTS idx_produto_precos_produto ON produto_precos (produto_id, criado_em);
 
 -- Alíquotas versionadas por data. Se a lei mudar, INSIRA uma regra nova (não edite a antiga).
 -- produto_id = 0  -> vale para qualquer produto.   regime/operacao = '*' -> vale para todos.

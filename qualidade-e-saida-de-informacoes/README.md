@@ -23,17 +23,17 @@ que o professor pode fazer e as respostas).
 | Tema claro/escuro, responsivo, acessibilidade básica | Botões **Baixar CSV / Imprimir (PDF) / Copiar** no resultado e estilo de impressão |
 | Log de cada requisição **só no console** | Registro **gravado no banco** (tabela `acessos`), painel `admin.html`, CSVs, retenção de 90 dias |
 | Scripts `iniciar.*` e deploy no Render | **Dockerfile + docker-compose**, volume para o banco, health check |
-| 31 testes automatizados | Teste HTTP de integração e suíte de interface; 37 subtests da API + 15 apps + 11 UI |
-| Produtos e regras fixos no front-end | Detalhes do produto e tabela de regras lidos do banco; estado vazio explícito |
-| Banco só criado do zero | Migração automática de banco antigo + backup/restauração do SQLite |
+| 31 testes automatizados | +9 de registro de acesso/CSV, +9 de produtos/preços (40 no total), teste HTTP de integração e suíte de interface (11 de UI) |
+| Produtos e regras fixos no front-end | Detalhes do produto e tabela de regras lidos do banco; catálogo público e cadastro administrativo de produtos/preços; estado vazio explícito |
+| Banco só criado do zero | Migração automática de banco antigo, histórico de preços + backup/restauração do SQLite |
 
 ## Rodar os testes
 
 ```bash
 cd API
 npm install
-npm test                  # 37 subtests da API
-npm --prefix ../app test  # 15 testes dos aplicativos
+npm test                  # 40 testes da API
+npm --prefix ../app test  # 16 testes dos aplicativos
 # Interface: veja documento/RELATORIO_DE_TESTES.md (Playwright)
 ```
 

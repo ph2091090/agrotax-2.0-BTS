@@ -21,6 +21,7 @@ const PT = {
   'topo.inicio': 'Início',
   'topo.calculadora': 'Calculadora',
   'topo.guia': 'Guia Fiscal',
+  'topo.produtos': 'Produtos e preços',
   'topo.sobre': 'Sobre',
   'topo.cta': 'Calcular agora',
   'topo.idioma_grupo': 'Selecionar idioma',
@@ -141,6 +142,10 @@ const PT = {
 
   'util.resposta_invalida': 'Resposta inválida do servidor.',
   'util.erro_inesperado': 'Erro inesperado.',
+  'util.sem_conexao': 'Servidor indisponível. Verifique a conexão.',
+  'util.tempo_esgotado': 'O servidor demorou demais para responder.',
+  'calc.offline': 'Modo offline: cálculo local com as regras de exemplo. Confirme com um contador.',
+  'calc.offline_produtos': 'Servidor indisponível: usando o catálogo local de exemplo.',
 };
 
 const ES = {
@@ -152,6 +157,7 @@ const ES = {
   'topo.inicio': 'Inicio',
   'topo.calculadora': 'Calculadora',
   'topo.guia': 'Guía Fiscal',
+  'topo.produtos': 'Productos y precios',
   'topo.sobre': 'Acerca de',
   'topo.cta': 'Calcular ahora',
   'topo.idioma_grupo': 'Seleccionar idioma',
@@ -272,6 +278,10 @@ const ES = {
 
   'util.resposta_invalida': 'Respuesta no válida del servidor.',
   'util.erro_inesperado': 'Error inesperado.',
+  'util.sem_conexao': 'Servidor no disponible. Verifique la conexión.',
+  'util.tempo_esgotado': 'El servidor tardó demasiado en responder.',
+  'calc.offline': 'Modo sin conexión: cálculo local con reglas de ejemplo. Confirme con un contador.',
+  'calc.offline_produtos': 'Servidor no disponible: usando el catálogo local de ejemplo.',
 };
 
 // Textos produzidos pela API: chave = português (fonte), valor = espanhol.

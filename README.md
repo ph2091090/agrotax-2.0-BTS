@@ -29,11 +29,11 @@ com um mapa de onde está cada item e um [roteiro de apresentação](qualidade-e
 
 | Camada | O que foi feito |
 |---|---|
-| **Banco de dados** | SQLite com 5 tabelas (`produtos`, `regras_tributarias`, `simulacoes`, `leads`, `acessos`), migração automática, chaves estrangeiras, `CHECK`, índices, dados de demonstração e backup/restauração |
-| **Back-end** | API REST em Express organizada em rotas → controladores → serviços → modelos, com motor de cálculo separado e regras versionadas por data |
-| **Front-end** | HTML/CSS/JS em módulos; produtos, detalhes, guia fiscal, tabela de regras e cálculo vêm do banco pela API; formulário de contato funcional |
+| **Banco de dados** | SQLite com 6 tabelas (`produtos`, `produto_precos`, `regras_tributarias`, `simulacoes`, `leads`, `acessos`), migração automática não destrutiva, chaves estrangeiras, `CHECK`, índices, dados de demonstração e backup/restauração |
+| **Back-end** | API REST em Express organizada em rotas → controladores → serviços → modelos, com motor de cálculo separado, regras versionadas por data e CRUD completo de produtos/preços (criação, leitura, edição, exclusão lógica/definitiva e histórico de preços) |
+| **Front-end** | HTML/CSS/JS em módulos; produtos, detalhes, guia fiscal, tabela de regras e cálculo vêm do banco pela API; catálogo público com busca/filtros/ordenação (`produtos.html`), cadastro administrativo (`admin-produtos.html`) e modo offline de contingência na calculadora |
 | **Segurança** | Validação no servidor, consultas parametrizadas, cabeçalhos HTTP (CSP etc.), limite de requisições, CORS restrito, token para área administrativa, escape contra XSS |
-| **Testes** | 37 subtests da API + 15 dos aplicativos + 11 de interface real (Playwright) + 23 casos manuais em `documento/plano_de_testes.md` |
+| **Testes** | Testes automatizados da API (motor, validações, CRUD de produtos/preços e integração HTTP real), testes dos aplicativos e 11 de interface real (Playwright) + 23 casos manuais em `documento/plano_de_testes.md` |
 | **Documentação** | 14 documentos em `documento/` + índice; inclui escopo, requisitos, histórias, plano e relatório de testes, rastreabilidade, ADRs, API, banco, segurança, manual e configuração do banco. Para publicar: `PASSO_A_PASSO_GITHUB.md` |
 
 ## Estrutura
@@ -41,14 +41,14 @@ com um mapa de onde está cada item e um [roteiro de apresentação](qualidade-e
 ```
 AgroTax/
 ├── API/
-│   ├── banco/              schema.sql e dados_iniciais.sql
+│   ├── banco/              schema.sql, dados_iniciais.sql e migracoes.js
 │   ├── src/
 │   │   ├── config/         ambiente.js, conexaoBanco.js, constantes.js
-│   │   ├── controladores/  calculadoraControlador, guiaControlador, leadControlador, regraControlador
+│   │   ├── controladores/  calculadoraControlador, produtoControlador, guiaControlador, leadControlador, regraControlador
 │   │   ├── middlewares/    seguranca, limitadorRequisicoes, erros, idioma, autenticacaoAdmin
 │   │   ├── registro-acesso/ modelo, middleware, controlador, rotas (registro de acesso e exportação CSV)
 │   │   ├── modelos/        produtoModelo, regraModelo, simulacaoModelo, leadModelo
-│   │   ├── rotas/          calculadoraRotas, guiaRotas, regraRotas, leadRotas
+│   │   ├── rotas/          produtoRotas, calculadoraRotas, guiaRotas, regraRotas, leadRotas
 │   │   ├── servicos/       calculadoraServico, guiaServico, regraServico
 │   │   ├── utilitarios/    calculadoraTributaria (motor), validadores
 │   │   ├── app.js
@@ -58,7 +58,7 @@ AgroTax/
 │   ├── iniciarBanco.js
 │   ├── .env.example
 │   └── package.json
-├── front-end/              index.html, admin.html (painel), css/estilo.css, js/, assets/
+├── front-end/              index.html, produtos.html, admin-produtos.html, admin.html, css/estilo.css, js/, assets/
 ├── qualidade-e-saida-de-informacoes/   mapa para avaliação, roteiro e Docker (portabilidade)
 ├── documento/              14 documentos + README.md (índice)
 ├── iniciar.bat · iniciar.sh · iniciar.command
@@ -124,28 +124,67 @@ Guia completo: `documento/GUIA_CONFIGURACAO_BANCO.md`.
 | `NODE_ENV` | `production` liga o HSTS e fecha o CORS |
 | `CORS_ORIGIN` | Sites autorizados a chamar a API |
 | `ARQUIVO_BANCO` | Caminho do arquivo SQLite |
-| `TOKEN_ADMIN` | Senha para `GET /api/leads` e área administrativa (vazio = rota desativada) |
+| `TOKEN_ADMIN` | Senha da área administrativa: leads, acessos, cadastro de produtos/preços (`/api/admin/produtos`) e exportações CSV. Vazio = área administrativa desativada |
 | `SAL_REGISTRO` | Sal do hash de IP do registro de acesso (use valor aleatório em produção) |
 | `DIAS_RETENCAO_REGISTROS` | Dias de retenção dos acessos (padrão 90) |
+
+## Como cadastrar produtos e preços
+
+1. Defina um token forte em `API/.env`:
+   ```bash
+   TOKEN_ADMIN=escolha-um-token-longo-e-aleatorio
+   ```
+2. Reinicie a API (`npm start` ou `npm run dev`).
+3. Abra `http://localhost:3000/admin-produtos.html` (ou, no site publicado, `/admin-produtos.html`).
+4. Informe o token, crie o produto (nome, NCM, categoria, unidade de medida, descrição, imagem opcional) e informe o **preço real confirmado**. O sistema **não inventa preços de mercado**: enquanto não houver preço, aparece “Não informado”.
+5. O catálogo público fica em `/produtos.html`; a calculadora usa os produtos ativos.
+6. Cada alteração de preço grava uma linha em `produto_precos` (histórico). A exclusão padrão é lógica (desativa); a definitiva só é permitida se o produto não tiver simulações.
+
+Também é possível usar a API diretamente:
+
+```bash
+# criar
+curl -X POST http://localhost:3000/api/admin/produtos \
+  -H "Authorization: Bearer $TOKEN_ADMIN" -H "Content-Type: application/json" \
+  -d '{"nome":"Soja em grão","ncm":"1201.90.00","categoria":"Grãos","unidade_medida":"kg","preco":"123,45"}'
+
+# atualizar preço (histórico automático)
+curl -X PATCH http://localhost:3000/api/admin/produtos/1/preco \
+  -H "Authorization: Bearer $TOKEN_ADMIN" -H "Content-Type: application/json" \
+  -d '{"preco_centavos":12345,"observacao":"Preço confirmado com o fornecedor"}'
+```
+
+### Endpoints de produtos
+
+| Método | Rota | Acesso |
+|---|---|---|
+| GET | `/api/produtos` | público (array, compatível com a versão anterior) |
+| GET | `/api/produtos/busca?busca=&categoria=&unidade=&ordenar=&direcao=&pagina=&limite=&comPreco=` | público (paginado) |
+| GET | `/api/produtos/categorias` | público |
+| GET | `/api/produtos/:id` | público |
+| GET | `/api/produtos/:id/precos` | público (histórico) |
+| GET | `/api/admin/produtos` | token (inclui inativos) |
+| GET | `/api/admin/produtos/estatisticas` | token |
+| POST | `/api/admin/produtos` | token |
+| PUT | `/api/admin/produtos/:id` | token |
+| PATCH | `/api/admin/produtos/:id/preco` | token |
+| DELETE | `/api/admin/produtos/:id[?definitivo=1]` | token |
 
 ## Deploy no Render
 
 - **Root Directory:** `API` · **Build:** `npm install` · **Start:** `npm start` · **Health Check:** `/api/saude`
-- Variáveis: `NODE_ENV=production`, `ARQUIVO_BANCO=/var/data/agrotax.db` e, se quiser consultar os leads,
-  `TOKEN_ADMIN` com um valor longo e aleatório. Defina também `SAL_REGISTRO`.
-- O `render.yaml` deste repositório descreve o serviço, o health check e o disco persistente. Ele é opcional:
-  em um serviço já existente, copie os mesmos valores no painel.
-- ⚠️ No plano gratuito o disco é **efêmero**: o SQLite volta ao estado inicial a cada deploy. Para guardar leads e
-  simulações de forma permanente, use um plano com disco persistente (montado em `/var/data`) ou migre para PostgreSQL.
-- Se a página abrir mas `/api/saude` responder 404, o Render não está executando a API desta versão. Confira
-  Root Directory, Start Command, branch/commit e os logs. Diagnóstico de 03/12/2026 em
-  `documento/RELATORIO_DE_TESTES.md`.
+- Variáveis: `NODE_ENV=production`, `NODE_VERSION=20.18.3`, `ARQUIVO_BANCO=/var/data/agrotax.db` e, para o painel administrativo, `TOKEN_ADMIN` com um valor longo e aleatório. Defina também `SAL_REGISTRO`.
+- O `render.yaml` deste repositório descreve o serviço, o health check e o disco persistente. Ele é opcional: em um serviço já existente, copie os mesmos valores no painel.
+- O Express serve `front-end/` e `/api` na mesma origem; por isso o navegador usa `/api` relativo.
+- ⚠️ **Situação verificada em 03/12/2026:** `https://agrotax-2-0-bts.onrender.com/` entrega o site estático, mas `/api/saude` e `/api/produtos` respondem **404** — o serviço publicado não está rodando o Express (provavelmente é um Static Site ou o deploy da pasta `API` não foi aplicado). Enquanto isso, a calculadora usa o modo offline de contingência. Para corrigir, publique como **Web Service** com `rootDir: API` e faça um novo deploy.
+- ⚠️ No plano gratuito o disco é **efêmero**: o SQLite volta ao estado inicial a cada deploy. Para guardar produtos, preços, leads e simulações de forma permanente, use um plano com disco persistente (montado em `/var/data`) ou migre para PostgreSQL.
+- Se a página abrir mas `/api/saude` responder 404, o Render não está executando a API desta versão. Confira Root Directory, Start Command, branch/commit e os logs. Diagnóstico de 03/12/2026 em `documento/RELATORIO_DE_TESTES.md`.
 
 ## Testes
 
 ```bash
-cd API && npm test                 # 37 subtests da API
-npm --prefix app test             # 15 testes dos aplicativos
+cd API && npm test                 # testes da API
+npm --prefix app test             # testes dos aplicativos
 # Interface real: veja documento/RELATORIO_DE_TESTES.md (Playwright)
 ```
 
@@ -157,5 +196,7 @@ Não edite o código. Insira uma regra nova em `regras_tributarias` com `vigente
 ## Limitações conhecidas
 
 - Alíquotas são exemplos; falta validar com contador (ICMS real varia por estado, NCM e operação).
-- Não há contas de usuário nem login: a única área restrita é a consulta de leads, protegida por token.
+- Não há contas de usuário nem login: a única área restrita é a administrativa (produtos/preços, leads e acessos), protegida pelo `TOKEN_ADMIN` (Bearer). Use HTTPS em produção.
+- Preços são cadastrados manualmente pelo administrador; o sistema não busca cotações de mercado.
+- A produção atual responde 404 em `/api/*`; veja a seção de deploy para corrigir (Web Service com `rootDir: API`).
 - Limite de requisições em memória: vale para uma instância só.

@@ -130,6 +130,17 @@ test('instalador Windows usa NSIS nativo sem bwrap', () => {
   assert.match(codigo, /NSIS_PATH/);
 });
 
+test('artefatos finais Windows não são reescritos após a compilação', () => {
+  const instalador = ler('scripts/make-installer.js');
+  const build = ler('scripts/build-windows.js');
+  assert.match(instalador, /VIProductVersion/);
+  assert.match(instalador, /VIAddVersionKey/);
+  assert.match(instalador, /marcaExecutavel\(exe, icon, versao\)/);
+  assert.doesNotMatch(instalador, /marcaExecutavel\(instalador/);
+  assert.doesNotMatch(build, /marcaExecutavel\(portatil/);
+  assert.match(build, /for \(const alvo of \[portatil, instalador, desempacotado, payload/);
+});
+
 test('build Linux gera .deb e AppImage com metadados oficiais', () => {
   const pkg = JSON.parse(ler('package.json'));
   assert.deepEqual(pkg.build.linux.target, [

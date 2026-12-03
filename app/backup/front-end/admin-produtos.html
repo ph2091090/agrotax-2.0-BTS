@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>AgroTax — Produtos e preços</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="js/tema-inicio.js"></script>
+<link rel="stylesheet" href="css/estilo.css">
+</head>
+<body>
+<header class="topo">
+  <a class="marca" href="./">Agro<span>Tax</span></a>
+  <div class="acoes-topo"><a class="botao botao-pequeno botao-claro" href="./">Voltar ao site</a></div>
+</header>
+
+<main class="conteiner secao">
+  <p class="sobretitulo">Área administrativa</p>
+  <h1 class="titulo">Cadastro de produtos e preços</h1>
+  <p class="subtitulo">Cadastre os produtos e informe os preços reais confirmados com o fornecedor. O sistema não preenche preços de mercado automaticamente. O token administrativo (<code>TOKEN_ADMIN</code>) fica apenas nesta aba.</p>
+
+  <form id="form-token" class="painel contato" novalidate>
+    <label><span>Token administrativo (<code>TOKEN_ADMIN</code> do arquivo .env)</span>
+      <input id="token" type="password" autocomplete="off" required></label>
+    <button class="botao botao-total" type="submit">Entrar</button>
+    <p class="erro" id="erro-admin" role="alert"></p>
+  </form>
+
+  <section id="painel-admin" hidden>
+    <div class="grade3" id="cartoes"></div>
+
+    <form id="form-produto" class="painel contato" novalidate>
+      <h2 class="titulo" id="form-titulo">Novo produto</h2>
+      <input type="hidden" id="produto-id">
+      <label><span>Nome *</span><input id="nome" maxlength="120" required></label>
+      <label><span>NCM</span><input id="ncm" maxlength="20" placeholder="Ex.: 1201.90.00"></label>
+      <label><span>Categoria</span><input id="categoria" maxlength="60" placeholder="Ex.: Grãos"></label>
+      <label><span>Unidade</span><input id="unidade" maxlength="20" placeholder="kg, L, cab, un"></label>
+      <label><span>Preço (R$)</span><input id="preco" inputmode="decimal" placeholder="Ex.: 123,45 — deixe em branco se ainda não confirmou"></label>
+      <label><span>Imagem (URL)</span><input id="imagem_url" maxlength="500" placeholder="https://..."></label>
+      <label><span>Descrição</span><textarea id="descricao" rows="3" maxlength="2000"></textarea></label>
+      <label class="linha"><input id="ativo" type="checkbox" checked> <span>Produto ativo (aparece na calculadora)</span></label>
+      <p class="erro" id="erro-produto" role="alert"></p>
+      <div class="exportar">
+        <button class="botao botao-pequeno" type="submit" id="botao-salvar">Salvar produto</button>
+        <button class="botao botao-pequeno botao-claro" type="button" id="botao-cancelar" hidden>Cancelar edição</button>
+      </div>
+    </form>
+
+    <div class="exportar">
+      <label>Buscar: <input id="busca" placeholder="nome, NCM, categoria..."></label>
+      <label>Filtrar categoria:
+        <select id="filtro-categoria"><option value="">Todas</option></select>
+      </label>
+      <label><input id="incluir-inativos" type="checkbox"> Mostrar inativos</label>
+      <button type="button" class="botao botao-pequeno botao-claro" id="botao-atualizar">Atualizar</button>
+    </div>
+
+    <h2 class="titulo">Produtos cadastrados</h2>
+    <div class="tabela-rolavel"><table class="tabela" id="tabela-produtos"></table></div>
+    <p class="apagado" id="resumo-lista"></p>
+
+    <section id="historico" hidden>
+      <h2 class="titulo">Histórico de preços</h2>
+      <p class="apagado" id="historico-produto"></p>
+      <div class="tabela-rolavel"><table class="tabela" id="tabela-historico"></table></div>
+    </section>
+  </section>
+</main>
+<script type="module" src="js/admin-produtos.js"></script>
+</body>
+</html>

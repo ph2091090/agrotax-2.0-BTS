@@ -19,6 +19,7 @@ app.use(cors({ origin: origensPermitidas.length ? origensPermitidas : false }));
 app.use(express.json({ limit: '10kb' }));
 
 app.get('/api/saude', (req, res) => res.json({ sucesso: true, dados: { status: 'ok' } }));
+app.use('/api', require('./rotas/produtoRotas'));
 app.use('/api', require('./rotas/calculadoraRotas'));
 app.use('/api', require('./rotas/guiaRotas'));
 app.use('/api', require('./rotas/regraRotas'));

@@ -1,4 +1,4 @@
-// Cria/atualiza as tabelas e carrega os dados iniciais. Seguro rodar várias vezes.
+// Cria as tabelas, aplica migrações e carrega os dados iniciais. Seguro rodar várias vezes.
 // Uso manual: npm run banco   (o servidor também chama isto ao iniciar)
 //
 // Bancos criados pela versão 2.0 continuam válidos: as colunas novas são adicionadas
@@ -6,6 +6,7 @@
 const fs = require('fs');
 const path = require('path');
 const banco = require('./src/config/conexaoBanco');
+const { migrar: migrarProdutosPrecos } = require('./banco/migracoes');
 
 function colunas(tabela) {
   return new Set(banco.prepare(`PRAGMA table_info(${tabela})`).all().map((c) => c.name));
@@ -84,13 +85,14 @@ function migrar() {
   banco.exec("UPDATE regras_tributarias SET estado_destino = '*' WHERE estado_destino IS NULL");
   banco.exec("UPDATE regras_tributarias SET status = 'ativa' WHERE status IS NULL");
   banco.exec("UPDATE regras_tributarias SET criado_em = datetime('now') WHERE criado_em IS NULL");
+
+  // Preço, imagem, histórico e demais campos do catálogo (migração própria).
+  migrarProdutosPrecos();
 }
 
 function iniciarBanco() {
-  for (const arquivo of ['schema.sql']) {
-    banco.exec(fs.readFileSync(path.join(__dirname, 'banco', arquivo), 'utf8'));
-  }
-  migrar();
+  banco.exec(fs.readFileSync(path.join(__dirname, 'banco', 'schema.sql'), 'utf8'));
+  migrar(); // atualiza bancos criados por versões anteriores sem apagar dados
   banco.exec(fs.readFileSync(path.join(__dirname, 'banco', 'dados_iniciais.sql'), 'utf8'));
 }
 
@@ -99,6 +101,7 @@ module.exports = { iniciarBanco };
 if (require.main === module) {
   iniciarBanco();
   const n = banco.prepare('SELECT COUNT(*) AS n FROM produtos').get().n;
+  const comPreco = banco.prepare('SELECT COUNT(*) AS n FROM produtos WHERE preco_centavos IS NOT NULL').get().n;
   const r = banco.prepare('SELECT COUNT(*) AS n FROM regras_tributarias').get().n;
-  console.log(`Banco pronto. Produtos cadastrados: ${n}. Regras tributárias: ${r}.`);
+  console.log(`Banco pronto. Produtos cadastrados: ${n} (com preço: ${comPreco}). Regras tributárias: ${r}.`);
 }

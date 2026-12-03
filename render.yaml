@@ -1,6 +1,8 @@
 # Blueprint opcional do Render para o AgroTax.
 # Ele só deve ser aplicado se você quiser criar/atualizar o serviço pelo painel "Blueprints".
 # Em um serviço já existente, configure os mesmos valores manualmente em Environment/Disk.
+# O serviço precisa ser Web Service: o Express entrega o site e a API na mesma origem.
+# Os valores abaixo não contêm segredos; TOKEN_ADMIN e SAL_REGISTRO são preenchidos no painel.
 services:
   - type: web
     name: agrotax-2-0-bts
@@ -10,9 +12,12 @@ services:
     buildCommand: npm install
     startCommand: npm start
     healthCheckPath: /api/saude
+    autoDeploy: true
     envVars:
       - key: NODE_ENV
         value: production
+      - key: NODE_VERSION
+        value: 20.18.3
       - key: ARQUIVO_BANCO
         value: /var/data/agrotax.db
       - key: CORS_ORIGIN

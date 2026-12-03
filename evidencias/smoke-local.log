@@ -1,0 +1,7 @@
+200 text/html; charset=UTF-8 9915b /
+200 text/html; charset=UTF-8 3144b /produtos.html
+200 text/html; charset=UTF-8 3771b /admin-produtos.html
+200 application/json; charset=utf-8 40b /api/saude
+200 application/json; charset=utf-8 1415b /api/produtos produtos=5
+200 application/json; charset=utf-8 362b /api/produtos/busca?busca=soja total=1
+200 application/json; charset=utf-8 95b /api/produtos/categorias
