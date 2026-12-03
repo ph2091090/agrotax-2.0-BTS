@@ -5,7 +5,7 @@ const { hoje } = require('./calculadoraServico');
 // Para cada tributo: descrição + menor e maior alíquota entre as regras vigentes hoje.
 function listarTributosVigentes() {
   const data = hoje();
-  const vigentes = regraModelo.todas().filter((r) => r.vigente_desde <= data && (!r.vigente_ate || data <= r.vigente_ate));
+  const vigentes = regraModelo.vigentes(data);
 
   return ORDEM_TRIBUTOS.map((tributo) => {
     const aliquotas = vigentes.filter((r) => r.tributo === tributo).map((r) => r.aliquota);

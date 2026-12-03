@@ -34,5 +34,6 @@ Para ativar o painel de acessos no Docker (Linux/macOS): `TOKEN_ADMIN=uma-senha-
 ## Limitações honestas
 
 - O Docker foi escrito seguindo o padrão da ferramenta, mas **não foi executado no ambiente em que o projeto foi preparado**: rode uma vez antes da apresentação. Se `docker compose` não estiver instalado, mostre os caminhos 1 e 2.
-- Não há `package-lock.json` no repositório; por isso o Dockerfile usa `npm install`. Depois de rodar `npm install` no seu computador, **envie o `package-lock.json` para o GitHub** e troque por `npm ci` para builds idênticos.
-- No plano gratuito do Render o disco é temporário: o SQLite volta ao estado inicial a cada deploy (já descrito no README principal).
+- Há `package-lock.json` em `API/` e `app/`; para builds reproduzíveis, rode `npm ci` no `API/` antes de publicar.
+- No plano gratuito do Render o disco é temporário: o SQLite volta ao estado inicial a cada deploy (já descrito no README principal). Com disco persistente, use `ARQUIVO_BANCO=/var/data/agrotax.db`.
+- **Backup/restauração:** `npm run banco:backup` e `npm run banco:restaurar -- <arquivo>`; guia em `documento/GUIA_CONFIGURACAO_BANCO.md`.

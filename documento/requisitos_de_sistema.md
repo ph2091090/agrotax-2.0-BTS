@@ -4,13 +4,13 @@
 |---|---|
 | **Sistema** | AgroTax — API REST + site estático servidos por um único processo Node.js |
 | **Versão do documento** | 1.0 |
-| **Versão do sistema analisado** | `agrotax-api` 2.0.0 (`engines.node` ≥ 18) |
+| **Versão do sistema analisado** | `agrotax-api` 2.2.0 (`engines.node` ≥ 18) |
 | **Normas de referência** | ISO/IEC/IEEE 29148:2018 (requisitos); ISO/IEC 25010 (qualidade de produto); UML 2.5.1 (diagramas em Mermaid); OWASP Top 10 (checagem de segurança) |
 | **Idioma** | Português Brasileiro (pt-BR) |
 | **Documentos relacionados** | `requisitos_de_usuario.md` (RU/UC), `historias_de_usuario.md` (HU), `escopo_do_projeto.md`, `plano_de_testes.md`, `matriz_de_rastreabilidade.md`, `api.md`, `banco-de-dados.md`, `seguranca.md` |
 
 > **Nota metodológica.** Itens descritos como **Implementado** foram conferidos no código-fonte. "Testado" significa
-> coberto por pelo menos um dos **16 testes automatizados** (`API/testes`). Os testes exercitam o motor, os validadores,
+> coberto por pelo menos um dos **37 subtests automatizados** (`API/testes`). Os testes exercitam o motor, os validadores,
 > os serviços/controladores e o banco (SQLite em memória); **não sobem o servidor HTTP**, então middlewares de borda
 > (cabeçalhos, limite de requisições, CORS) estão **implementados, mas sem teste automatizado** (lacuna L-08).
 > O banco de dados é **SQLite** (`better-sqlite3`). Itens **[PROPOSTO]** não existem no código. Metas de desempenho são

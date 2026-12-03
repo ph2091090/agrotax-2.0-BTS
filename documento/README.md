@@ -6,7 +6,9 @@
 | `requisitos_de_usuario.md` | Requisitos de usuário (RU), personas, casos de uso (UC), regras de negócio (RN), diagramas de sequência, glossário |
 | `historias_de_usuario.md` | Histórias (HU) com critérios de aceitação em Gherkin, épicos, priorização, DoR e DoD |
 | `requisitos_de_sistema.md` | Requisitos funcionais (RSF) e não funcionais (RNF), diagramas, dicionário de dados, contratos de API, lacunas (L-01 a L-18) |
-| `plano_de_testes.md` | 16 testes automatizados descritos e 23 casos manuais para executar |
+| `plano_de_testes.md` | Testes automatizados descritos, 23 casos manuais e critérios de aprovação |
+| `RELATORIO_DE_TESTES.md` | Resultados reais de 03/12/2026: API, aplicativos, Playwright, inicialização, migração, backup e demo no Render |
+| `GUIA_CONFIGURACAO_BANCO.md` | Onde fica o SQLite, variáveis, migração, demonstração, backup/restauração e disco no Render |
 | `matriz_de_rastreabilidade.md` | Liga requisito, caso de uso, história, código e teste |
 | `decisoes_arquiteturais.md` | 11 decisões (ADR) com contexto e consequências |
 | `arquitetura.md` | Camadas, fluxo de uma simulação, motor tributário |

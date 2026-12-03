@@ -1,0 +1,29 @@
+# Blueprint opcional do Render para o AgroTax.
+# Ele só deve ser aplicado se você quiser criar/atualizar o serviço pelo painel "Blueprints".
+# Em um serviço já existente, configure os mesmos valores manualmente em Environment/Disk.
+services:
+  - type: web
+    name: agrotax-2-0-bts
+    runtime: node
+    plan: starter
+    rootDir: API
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/saude
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ARQUIVO_BANCO
+        value: /var/data/agrotax.db
+      - key: CORS_ORIGIN
+        value: https://agrotax-2-0-bts.onrender.com
+      - key: TOKEN_ADMIN
+        sync: false
+      - key: SAL_REGISTRO
+        generateValue: true
+      - key: DIAS_RETENCAO_REGISTROS
+        value: "90"
+    disk:
+      name: agrotax-data
+      mountPath: /var/data
+      sizeGB: 1

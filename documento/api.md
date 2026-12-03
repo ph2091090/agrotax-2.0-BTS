@@ -5,12 +5,25 @@ Base: `/api` · Formato: JSON · Sucesso `{ "sucesso": true, "dados": ... }` · 
 | Método | Rota | Acesso | Descrição |
 |---|---|---|---|
 | GET | `/api/saude` | público | Verifica se o servidor está no ar |
-| GET | `/api/produtos` | público | Lista produtos ativos |
+| GET | `/api/produtos` | público | Lista produtos ativos com NCM, descrição, categoria, unidade e status |
+| GET | `/api/regras` | público | Lista regras tributárias vigentes; filtros opcionais `produtoId`, `regime`, `operacao`, `origem`, `destino` |
 | GET | `/api/tributos` | público | Guia fiscal: descrição e faixa de alíquotas vigentes |
 | POST | `/api/calculos` | público · 60/min por IP | Faz e salva uma simulação |
 | GET | `/api/calculos/:id` | público | Consulta uma simulação salva |
 | POST | `/api/leads` | público · 5/hora por IP | Envia mensagem de contato |
 | GET | `/api/leads` | **token admin** | Lista os leads |
+
+## GET /api/regras
+
+Sem filtros, devolve todas as regras ativas cuja vigência inclui a data atual. Exemplo:
+
+```text
+GET /api/regras?produtoId=1&regime=Produtor%20Rural%20PF&operacao=Venda
+```
+
+Cada item traz `id`, `tributo`, `produtoId`, `produtoNome`, `regime`, `operacao`, `estadoOrigem`,
+`estadoDestino`, `aliquota`, `vigenteDesde`, `vigenteAte`, `observacao`, `fonte`, `status` e
+`demonstracao` (indica se a fonte é de demonstração).
 
 ## POST /api/calculos
 
@@ -28,7 +41,7 @@ Resposta `201`:
   "sucesso": true,
   "dados": {
     "id": 1,
-    "produto": { "id": 1, "nome": "Soja em grão", "ncm": "1201.90.00" },
+    "produto": { "id": 1, "nome": "Soja em grão", "ncm": "1201.90.00", "categoria": "Grãos", "unidadeMedida": "kg" },
     "regimeTributario": "Produtor Rural PF",
     "tipoOperacao": "Venda",
     "valorCentavos": 10000000,

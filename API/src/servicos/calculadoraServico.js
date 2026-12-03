@@ -16,7 +16,7 @@ function simular({ produtoId, valor, regime, operacao }) {
     regime,
     operacao,
     data: hoje(),
-    regras: regraModelo.todas(),
+    regras: regraModelo.vigentes(hoje()),
   });
 
   const id = simulacaoModelo.criar({

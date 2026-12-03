@@ -15,7 +15,7 @@ explicações e os arquivos de portabilidade (Docker).
 Para ensaiar a apresentação: [ROTEIRO_DE_APRESENTACAO.md](ROTEIRO_DE_APRESENTACAO.md) (passo a passo + perguntas
 que o professor pode fazer e as respostas).
 
-## O que é novo nesta versão (2.1.0) e o que já existia
+## O que é novo nesta versão (2.2.0) e o que já existia
 
 | Já existia antes | Foi acrescentado agora |
 |---|---|
@@ -23,14 +23,18 @@ que o professor pode fazer e as respostas).
 | Tema claro/escuro, responsivo, acessibilidade básica | Botões **Baixar CSV / Imprimir (PDF) / Copiar** no resultado e estilo de impressão |
 | Log de cada requisição **só no console** | Registro **gravado no banco** (tabela `acessos`), painel `admin.html`, CSVs, retenção de 90 dias |
 | Scripts `iniciar.*` e deploy no Render | **Dockerfile + docker-compose**, volume para o banco, health check |
-| 22 testes automatizados | +9 testes (registro de acesso e CSV): 31 no total |
+| 31 testes automatizados | Teste HTTP de integração e suíte de interface; 37 subtests da API + 15 apps + 11 UI |
+| Produtos e regras fixos no front-end | Detalhes do produto e tabela de regras lidos do banco; estado vazio explícito |
+| Banco só criado do zero | Migração automática de banco antigo + backup/restauração do SQLite |
 
 ## Rodar os testes
 
-```
+```bash
 cd API
 npm install
-npm test        # 31 testes
+npm test                  # 37 subtests da API
+npm --prefix ../app test  # 15 testes dos aplicativos
+# Interface: veja documento/RELATORIO_DE_TESTES.md (Playwright)
 ```
 
 ## Ativar o painel de acessos

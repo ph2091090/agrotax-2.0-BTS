@@ -11,6 +11,7 @@ export async function iniciarCalculadora() {
   const botao = document.getElementById('botao-calcular');
   const caixa = document.getElementById('resultado');
   const selectProduto = document.getElementById('produto');
+  const detalheProduto = document.getElementById('detalhe-produto');
 
   const estado = { produtos: null, erroProdutos: false, calculando: false, resultado: null, erro: null };
 
@@ -21,12 +22,28 @@ export async function iniciarCalculadora() {
     if (valorAtual) seletor.value = valorAtual;
   }
 
+  function montarDetalheProduto() {
+    const produto = (estado.produtos || []).find((p) => String(p.id) === selectProduto.value);
+    if (!produto) {
+      detalheProduto.textContent = '';
+      return;
+    }
+    const partes = [];
+    if (produto.descricao) partes.push(textoServidor(produto.descricao));
+    if (produto.categoria) partes.push(`${t('calc.categoria')}: ${textoServidor(produto.categoria)}`);
+    if (produto.unidade_medida) partes.push(`${t('calc.unidade')}: ${textoServidor(produto.unidade_medida)}`);
+    if (produto.ncm) partes.push(`NCM ${produto.ncm}`);
+    detalheProduto.textContent = partes.join(' · ');
+  }
+
   function montarProdutos() {
     const valorAtual = selectProduto.value;
     if (estado.erroProdutos) {
       selectProduto.innerHTML = `<option value="">${esc(t('calc.produto_erro'))}</option>`;
     } else if (!estado.produtos) {
       selectProduto.innerHTML = `<option value="">${esc(t('calc.carregando'))}</option>`;
+    } else if (!estado.produtos.length) {
+      selectProduto.innerHTML = `<option value="">${esc(t('calc.sem_dados'))}</option>`;
     } else {
       selectProduto.innerHTML =
         `<option value="">${esc(t('calc.produto_vazio'))}</option>` +
@@ -35,6 +52,7 @@ export async function iniciarCalculadora() {
           .join('');
     }
     if (valorAtual) selectProduto.value = valorAtual;
+    montarDetalheProduto();
   }
 
   function montarBotao() {
@@ -90,6 +108,7 @@ export async function iniciarCalculadora() {
 
   redesenhar();
   aoTraduzir(redesenhar);
+  selectProduto.addEventListener('change', montarDetalheProduto);
 
   // Botões de exportar (o resultado é redesenhado a cada cálculo/idioma, por isso delegamos o clique).
   caixa.addEventListener('click', async (ev) => {

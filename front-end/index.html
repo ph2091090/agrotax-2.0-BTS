@@ -76,6 +76,7 @@
         <label>
           <span data-i18n="calc.produto">Produto</span>
           <select name="produtoId" id="produto" required><option value="" data-i18n="calc.carregando">Carregando produtos…</option></select>
+          <small id="detalhe-produto" class="detalhe-produto" aria-live="polite"></small>
         </label>
         <label>
           <span data-i18n="calc.valor">Valor da operação (R$)</span>
@@ -118,6 +119,10 @@
     <h2 class="titulo" data-i18n="guia.titulo">Entenda os principais tributos considerados pelo AgroTax</h2>
     <p class="subtitulo" data-i18n="guia.subtitulo">Consulte informações organizadas sobre os tributos utilizados nas simulações do sistema.</p>
     <div class="grade3" id="guia-tributos"><p class="apagado" data-i18n="guia.carregando">Carregando…</p></div>
+
+    <h3 class="subtitulo" data-i18n="guia.regras_titulo">Regras tributárias cadastradas</h3>
+    <p class="aviso" data-i18n="guia.regras_aviso">Dados demonstrativos do banco. Não são legislação vigente; confirme cada alíquota com um contador.</p>
+    <div class="tabela-rolavel" id="guia-regras"><p class="apagado" data-i18n="guia.regras_carregando">Carregando regras…</p></div>
   </section>
 
   <section id="sobre" class="conteiner secao sobre">

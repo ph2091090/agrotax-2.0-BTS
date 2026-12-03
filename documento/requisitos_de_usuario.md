@@ -4,7 +4,7 @@
 |---|---|
 | **Sistema** | AgroTax — site e API de estimativa tributária para o agronegócio |
 | **Versão do documento** | 1.0 |
-| **Versão do sistema analisado** | `agrotax-api` 2.0.0 |
+| **Versão do sistema analisado** | `agrotax-api` 2.2.0 |
 | **Normas de referência** | ISO/IEC/IEEE 29148:2018 (requisitos); casos de uso no estilo Cockburn; UML (diagramas em Mermaid) |
 | **Idioma** | Português Brasileiro (pt-BR) |
 | **Documentos relacionados** | `escopo_do_projeto.md`, `historias_de_usuario.md` (HU), `requisitos_de_sistema.md` (RSF/RNF), `plano_de_testes.md`, `matriz_de_rastreabilidade.md` |

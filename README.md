@@ -8,6 +8,11 @@ o regime e o tipo de operação, e recebe ICMS, IPI, PIS, COFINS, Funrural e SEN
 
 Demo: https://agrotax-2-0-bts.onrender.com/
 
+> **Situação verificada em 03/12/2026:** a página da demo responde, mas `/api/saude` e `/api/produtos`
+> retornam 404. Ou seja, o serviço publicado ainda não executa a API desta versão. Enquanto isso, use o
+> **modo local** abaixo; o código local passa em todos os testes. Diagnóstico completo em
+> [`documento/RELATORIO_DE_TESTES.md`](documento/RELATORIO_DE_TESTES.md).
+
 ## Para a avaliação: qualidade do software e saída de informações
 
 Tudo o que foi pedido está reunido em **[`qualidade-e-saida-de-informacoes/`](qualidade-e-saida-de-informacoes/README.md)**,
@@ -24,12 +29,12 @@ com um mapa de onde está cada item e um [roteiro de apresentação](qualidade-e
 
 | Camada | O que foi feito |
 |---|---|
-| **Banco de dados** | SQLite com 4 tabelas (`produtos`, `regras_tributarias`, `simulacoes`, `leads`), chaves estrangeiras, `CHECK`, índice e dados iniciais |
-| **Back-end** | API REST em Express organizada em rotas → controladores → serviços → modelos, com motor de cálculo separado |
-| **Front-end** | HTML/CSS/JS em módulos; produtos, guia fiscal e cálculo vêm da API; formulário de contato funcional |
+| **Banco de dados** | SQLite com 5 tabelas (`produtos`, `regras_tributarias`, `simulacoes`, `leads`, `acessos`), migração automática, chaves estrangeiras, `CHECK`, índices, dados de demonstração e backup/restauração |
+| **Back-end** | API REST em Express organizada em rotas → controladores → serviços → modelos, com motor de cálculo separado e regras versionadas por data |
+| **Front-end** | HTML/CSS/JS em módulos; produtos, detalhes, guia fiscal, tabela de regras e cálculo vêm do banco pela API; formulário de contato funcional |
 | **Segurança** | Validação no servidor, consultas parametrizadas, cabeçalhos HTTP (CSP etc.), limite de requisições, CORS restrito, token para área administrativa, escape contra XSS |
-| **Testes** | 31 testes automatizados (motor, validações e integração com banco) + 23 casos manuais em `documento/plano_de_testes.md` |
-| **Documentação** | 12 documentos em `documento/` (escopo, requisitos de usuário e de sistema, histórias, plano de testes, rastreabilidade, ADRs, API, banco, segurança, manual). Índice em `documento/README.md`. Para publicar: `PASSO_A_PASSO_GITHUB.md` |
+| **Testes** | 37 subtests da API + 15 dos aplicativos + 11 de interface real (Playwright) + 23 casos manuais em `documento/plano_de_testes.md` |
+| **Documentação** | 14 documentos em `documento/` + índice; inclui escopo, requisitos, histórias, plano e relatório de testes, rastreabilidade, ADRs, API, banco, segurança, manual e configuração do banco. Para publicar: `PASSO_A_PASSO_GITHUB.md` |
 
 ## Estrutura
 
@@ -39,23 +44,25 @@ AgroTax/
 │   ├── banco/              schema.sql e dados_iniciais.sql
 │   ├── src/
 │   │   ├── config/         ambiente.js, conexaoBanco.js, constantes.js
-│   │   ├── controladores/  calculadoraControlador, guiaControlador, leadControlador
+│   │   ├── controladores/  calculadoraControlador, guiaControlador, leadControlador, regraControlador
 │   │   ├── middlewares/    seguranca, limitadorRequisicoes, erros, idioma, autenticacaoAdmin
 │   │   ├── registro-acesso/ modelo, middleware, controlador, rotas (registro de acesso e exportação CSV)
 │   │   ├── modelos/        produtoModelo, regraModelo, simulacaoModelo, leadModelo
-│   │   ├── rotas/          calculadoraRotas, guiaRotas, leadRotas
-│   │   ├── servicos/       calculadoraServico
+│   │   ├── rotas/          calculadoraRotas, guiaRotas, regraRotas, leadRotas
+│   │   ├── servicos/       calculadoraServico, guiaServico, regraServico
 │   │   ├── utilitarios/    calculadoraTributaria (motor), validadores
 │   │   ├── app.js
 │   │   └── server.js
-│   ├── testes/
+│   ├── scripts/            backupBanco.js, restaurarBanco.js
+│   ├── testes/             6 arquivos, 37 subtests
 │   ├── iniciarBanco.js
 │   ├── .env.example
 │   └── package.json
 ├── front-end/              index.html, admin.html (painel), css/estilo.css, js/, assets/
 ├── qualidade-e-saida-de-informacoes/   mapa para avaliação, roteiro e Docker (portabilidade)
-├── documento/              12 documentos + README.md (índice)
+├── documento/              14 documentos + README.md (índice)
 ├── iniciar.bat · iniciar.sh · iniciar.command
+├── render.yaml             blueprint opcional do Render
 ├── PASSO_A_PASSO_GITHUB.md
 ├── CHANGELOG.md
 └── README.md
@@ -80,7 +87,34 @@ npm test                  # roda os testes
 
 O banco é criado sozinho na primeira execução (`API/dados/agrotax.db`). Para recriar manualmente: `npm run banco`.
 
-Também funciona abrindo `front-end/index.html` com o Live Server (porta 5500): ele chama a API em `localhost:3000`.
+Também funciona abrindo `front-end/index.html` com o Live Server (porta 5500, com `CORS_ORIGIN` configurado): ele chama a API em `localhost:3000`.
+
+## Modo online e modo local
+
+| Modo | O que abre | Como usar |
+|---|---|---|
+| **Online** | Site e apps apontando para `https://agrotax-2-0-bts.onrender.com/` | Acesse a URL no navegador ou rode um app já compilado. Exige internet e a API publicada no ar. |
+| **Local** | Servidor, banco e site na sua máquina | `./iniciar.sh` (Linux/macOS), `iniciar.bat` (Windows) ou `cd API && npm start`. Site em `http://localhost:3000`. |
+
+Para testar o servidor local nos clientes desktop:
+
+```bash
+AGROTAX_URL=http://localhost:3000 npm --prefix app run linux   # ou app:windows
+```
+
+No Android, troque `app/capacitor.config.json` → `server.url` para `http://10.0.2.2:3000`
+(emulador) ou para o IP da máquina na rede local, e use `cleartext: true` apenas em desenvolvimento.
+
+### Backup do banco
+
+```bash
+cd API
+npm run banco:backup
+npm run banco:restaurar -- dados/backups/agrotax-AAAA-MM-DDTHH-MM-SS-000Z.db
+```
+
+O backup pode ser feito com o servidor no ar; a restauração deve ser feita com o servidor parado.
+Guia completo: `documento/GUIA_CONFIGURACAO_BANCO.md`.
 
 ## Variáveis de ambiente (`API/.env`)
 
@@ -90,14 +124,30 @@ Também funciona abrindo `front-end/index.html` com o Live Server (porta 5500): 
 | `NODE_ENV` | `production` liga o HSTS e fecha o CORS |
 | `CORS_ORIGIN` | Sites autorizados a chamar a API |
 | `ARQUIVO_BANCO` | Caminho do arquivo SQLite |
-| `TOKEN_ADMIN` | Senha para `GET /api/leads` (vazio = rota desativada) |
+| `TOKEN_ADMIN` | Senha para `GET /api/leads` e área administrativa (vazio = rota desativada) |
+| `SAL_REGISTRO` | Sal do hash de IP do registro de acesso (use valor aleatório em produção) |
+| `DIAS_RETENCAO_REGISTROS` | Dias de retenção dos acessos (padrão 90) |
 
 ## Deploy no Render
 
-- **Root Directory:** `API` · **Build:** `npm install` · **Start:** `npm start`
-- Variáveis: `NODE_ENV=production` e, se quiser consultar os leads, `TOKEN_ADMIN` com um valor longo e aleatório.
+- **Root Directory:** `API` · **Build:** `npm install` · **Start:** `npm start` · **Health Check:** `/api/saude`
+- Variáveis: `NODE_ENV=production`, `ARQUIVO_BANCO=/var/data/agrotax.db` e, se quiser consultar os leads,
+  `TOKEN_ADMIN` com um valor longo e aleatório. Defina também `SAL_REGISTRO`.
+- O `render.yaml` deste repositório descreve o serviço, o health check e o disco persistente. Ele é opcional:
+  em um serviço já existente, copie os mesmos valores no painel.
 - ⚠️ No plano gratuito o disco é **efêmero**: o SQLite volta ao estado inicial a cada deploy. Para guardar leads e
-  simulações de forma permanente, use um disco persistente do Render ou migre para PostgreSQL.
+  simulações de forma permanente, use um plano com disco persistente (montado em `/var/data`) ou migre para PostgreSQL.
+- Se a página abrir mas `/api/saude` responder 404, o Render não está executando a API desta versão. Confira
+  Root Directory, Start Command, branch/commit e os logs. Diagnóstico de 03/12/2026 em
+  `documento/RELATORIO_DE_TESTES.md`.
+
+## Testes
+
+```bash
+cd API && npm test                 # 37 subtests da API
+npm --prefix app test             # 15 testes dos aplicativos
+# Interface real: veja documento/RELATORIO_DE_TESTES.md (Playwright)
+```
 
 ## Como atualizar uma alíquota quando a lei mudar
 

@@ -2,12 +2,12 @@
 
 | Campo | Valor |
 |---|---|
-| **Sistema** | AgroTax `agrotax-api` 2.0.0 |
+| **Sistema** | AgroTax `agrotax-api` 2.2.0 |
 | **Versão do documento** | 1.0 |
 | **Referências** | ISO/IEC/IEEE 29119 (conceitos de teste de software); ISO/IEC 25010 |
 | **Documentos relacionados** | `requisitos_de_usuario.md`, `requisitos_de_sistema.md`, `historias_de_usuario.md`, `matriz_de_rastreabilidade.md` |
 
-> **Nota metodológica.** A Parte A descreve os **16 testes automatizados que existem no repositório**.
+> **Nota metodológica.** A Parte A descreve os grupos de testes automatizados. Em 03/12/2026 a suíte da API tem **37 subtests**, os aplicativos têm **15** e a interface tem **11 testes Playwright**; resultados em `RELATORIO_DE_TESTES.md`.
 > A Parte B reúne **casos manuais para a equipe executar e registrar**; os campos "Resultado obtido" e "Status"
 > ficam em branco de propósito: **não foram executados** por quem escreveu este documento.
 
@@ -19,19 +19,23 @@
 |---|---|---|---|
 | **Unitário** | Motor tributário e validadores (funções puras) | `node:test` | `API/testes/calculadoraTributaria.test.js`, `validadores.test.js` |
 | **Integração** | Controladores + serviços + modelos + SQLite real em memória | `node:test` | `API/testes/controladores.test.js` |
+| **HTTP** | Aplicação Express real, rotas, JSON, erros e persistência | `node:test` | `API/testes/integracaoHttp.test.js` |
+| **Interface (E2E)** | Site real em Chromium, tema, idioma, formulários e API | Playwright + `node:test` | `/tmp/agrotax-pw/tests/agrotax.spec.js` (execução local) |
 | **Sistema / manual** | Site no navegador e API via HTTP (`curl`) | Roteiro da Parte B | este documento |
 | **Segurança** | Cabeçalhos, CORS, limites, entradas maliciosas | `curl` (Parte B) | este documento |
 
 **Ambiente automatizado:** Node.js 18+; banco `:memory:` (variável `ARQUIVO_BANCO` definida no próprio teste), portanto os testes nunca tocam no arquivo real.
 
-**Como executar:** `cd API && npm install && npm test`.
-**Resultado esperado:** `# tests 16`, `# pass 16`, `# fail 0`.
+**Como executar:** `cd API && npm install && npm test`; aplicativos: `npm --prefix app test`; interface: veja `RELATORIO_DE_TESTES.md`.
+**Resultado esperado:** `# tests 37`, `# pass 37`, `# fail 0` na API; 15/15 nos aplicativos; 11/11 na interface.
 
-**Fora do alcance dos testes automatizados (L-08):** servidor HTTP, cabeçalhos de segurança, CORS, limite de requisições, arquivos estáticos e tratador de erros. Por isso a Parte B cobre essas áreas manualmente.
+**Cobertura adicional:** o teste `integracaoHttp.test.js` cobre rotas HTTP, JSON, erros, CORS/cabeçalhos básicos e
+persistência; os testes Playwright cobrem o fluxo visual real. A Parte B continua válida para conferência manual,
+principalmente rate limit, token administrativo e produção.
 
 ---
 
-## 2. Parte A — Testes automatizados (16)
+## 2. Parte A — Grupos de testes automatizados
 
 ### 2.1 `calculadoraTributaria.test.js` (5)
 
@@ -104,7 +108,7 @@ Variável usada abaixo: `BASE=http://localhost:3000`.
 | Critério | Definição |
 |---|---|
 | **Entrada** | Dependências instaladas; banco inicializável; Node.js 18+ |
-| **Saída (aprovação)** | 16/16 automatizados passam; casos CT-M01 a CT-M23 executados; defeitos de severidade alta corrigidos |
+| **Saída (aprovação)** | 37/37 subtests da API, 15/15 dos aplicativos e 11/11 da interface passam; casos CT-M01 a CT-M23 executados; defeitos de severidade alta corrigidos |
 | **Suspensão** | `npm install` falha ou o servidor não sobe |
 
 ## 5. Gestão de defeitos
@@ -121,8 +125,9 @@ Registro: *Issue* no GitHub com passos, resultado esperado e obtido.
 
 | ID | Lacuna | Sugestão |
 |---|---|---|
-| L-08 | Sem testes HTTP automatizados (cabeçalhos, CORS, limite, estáticos, tratador de erros) | Testes de integração com `fetch` ou supertest |
-| — | Sem testes de interface (E2E) | Playwright ou Cypress |
+| L-08 | Testes HTTP ainda não cobrem todos os cabeçalhos, CORS e rate limit em produção | Ampliar `integracaoHttp.test.js` com cenários de segurança |
+| — | Testes Playwright ficaram em `/tmp/agrotax-pw` e não no repositório | Mover a suíte para `app/tests/e2e` e documentar a instalação |
+| — | Instaladores e Docker não foram executados no sistema de destino | Rodar antes da apresentação |
 | — | Sem medição de desempenho (RNF-DES01 é meta) | Teste de carga simples |
 | — | Teste 5 (arredondamento) é fraco | Casos com frações (ex.: 0,65% de 1 centavo) |
 
@@ -130,4 +135,4 @@ Registro: *Issue* no GitHub com passos, resultado esperado e obtido.
 
 | Data | Executor | Versão | Automatizados (pass/total) | Manuais (ok/total) | Defeitos abertos | Observações |
 |---|---|---|---|---|---|---|
-| **[PREENCHER]** | **[PREENCHER]** | 2.0.0 | /16 | /23 | | |
+| 03/12/2026 | Execução automatizada local | 2.2.0 | 37/37 API · 15/15 apps · 11/11 UI | Não executados nesta rodada | 1 (API da demo no Render, 404) | Ver `RELATORIO_DE_TESTES.md` |

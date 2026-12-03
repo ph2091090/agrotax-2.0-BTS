@@ -21,6 +21,7 @@ app.use(express.json({ limit: '10kb' }));
 app.get('/api/saude', (req, res) => res.json({ sucesso: true, dados: { status: 'ok' } }));
 app.use('/api', require('./rotas/calculadoraRotas'));
 app.use('/api', require('./rotas/guiaRotas'));
+app.use('/api', require('./rotas/regraRotas'));
 app.use('/api', require('./rotas/leadRotas'));
 app.use('/api', require('./registro-acesso/rotas')); // painel e exportação (só com TOKEN_ADMIN)
 app.use('/api', naoEncontrado);

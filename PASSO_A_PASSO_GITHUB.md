@@ -45,7 +45,7 @@ git checkout -b refatoracao
 ```bash
 cd API
 npm install
-npm test        # tem que mostrar: pass 16, fail 0
+npm test        # tem que mostrar: pass 37, fail 0
 npm run dev     # abra http://localhost:3000 e teste uma simulação e o formulário de contato
 ```
 
@@ -55,7 +55,7 @@ Depois percorra os casos manuais de `documento/plano_de_testes.md` e anote os re
 
 Pare o servidor com `Ctrl + C` e volte para a pasta principal: `cd ..`
 
-> O `npm install` cria o `package-lock.json`. **Envie esse arquivo também** (ele trava as versões).
+> Os arquivos `API/package-lock.json` e `app/package-lock.json` já existem; **envie-os também** (eles travam as versões).
 
 ## 4. Conferir que nada secreto vai junto
 
@@ -102,12 +102,17 @@ No painel do Render, abra o serviço do AgroTax → **Settings** e confira:
 | Root Directory | `API` |
 | Build Command | `npm install` |
 | Start Command | `npm start` |
+| Health Check Path | `/api/saude` |
 | Branch | a que você acabou de juntar (`main`) |
 
-Em **Environment** adicione `NODE_ENV` = `production`. Para consultar os contatos, adicione também `TOKEN_ADMIN`
-com um valor longo e aleatório (gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
+Em **Environment** adicione `NODE_ENV` = `production`, `ARQUIVO_BANCO` = `/var/data/agrotax.db` e `SAL_REGISTRO`
+com um valor longo e aleatório. Para consultar os contatos, adicione também `TOKEN_ADMIN`
+(gere com `node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"`).
+Para persistir os dados, monte um disco em `/var/data`; o `render.yaml` mostra a configuração.
 
-Clique em **Manual Deploy → Deploy latest commit** e espere. Depois teste https://agrotax-2-0-bts.onrender.com/.
+Clique em **Manual Deploy → Deploy latest commit** e espere. Depois teste https://agrotax-2-0-bts.onrender.com/
+e https://agrotax-2-0-bts.onrender.com/api/saude. Se a página abrir mas a API responder 404, o serviço ainda
+está executando outro build: confira Root Directory, Start Command, branch/commit e os logs.
 
 > ⚠️ No plano gratuito do Render o banco SQLite volta ao inicial a cada deploy. Para a apresentação isso é
 > aceitável; a documentação explica como resolver.

@@ -4,13 +4,13 @@
 |---|---|
 | **Sistema** | AgroTax |
 | **Versão do documento** | 1.0 |
-| **Versão do sistema analisado** | `agrotax-api` 2.0.0 |
+| **Versão do sistema analisado** | `agrotax-api` 2.2.0 |
 | **Formato** | "Como *[ator]*, quero *[ação]*, para *[benefício]*" + critérios de aceitação em Gherkin (Dado / Quando / Então) |
 | **Priorização** | MoSCoW: Must, Should, Could, Won't (nesta versão) |
 | **Estimativa de esforço** | Não informada pela equipe (**[PREENCHER]** se o professor exigir pontos ou horas) |
 | **Documentos relacionados** | `requisitos_de_usuario.md`, `requisitos_de_sistema.md`, `plano_de_testes.md`, `matriz_de_rastreabilidade.md` |
 
-> **Nota metodológica.** A coluna "Situação" foi conferida no código e nos 16 testes automatizados. Histórias marcadas
+> **Nota metodológica.** A coluna "Situação" foi conferida no código e nos 37 subtests automatizados da API. Histórias marcadas
 > **[PROPOSTO]** não existem e servem como backlog.
 
 ---
@@ -340,7 +340,7 @@ Cenário: Sem Node.js
 ```gherkin
 Cenário: Suíte
   Quando executo "npm test" na pasta API
-  Então 16 testes rodam em banco de memória
+  Então a suíte automatizada roda em banco de memória e todos os subtests passam
   E todos passam
 ```
 

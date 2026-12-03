@@ -8,7 +8,7 @@ O **AgroTax** é uma calculadora de estimativa tributária para o agronegócio. 
 
 - **Demo**: https://agrotax-2-0-bts.onrender.com/
 - **Arquitetura**: API REST em Express + Front-end HTML/CSS/JS
-- **Banco de dados**: SQLite com 4 tabelas
+- **Banco de dados**: SQLite com 5 tabelas (inclui `acessos`)
 
 ---
 
@@ -63,12 +63,17 @@ AgroTax/
 - **dotenv** 16.4.5
 
 ### Rotas Principais
-| Métric | Endpoint | Descrição |
+| Método | Endpoint | Descrição |
 |--------|----------|-----------|
-| `GET /api/produtos` | Lista todos os produtos cadastrados |
-| `GET /api/guia` | Informações sobre os tributos |
-| `POST /api/calcular` | Realiza simulação tributária |
-| `GET /api/leads` | Área administrativa - consulta de leads (protegido por token) |
+| `GET` | `/api/saude` | Verificação de saúde |
+| `GET` | `/api/produtos` | Lista produtos com NCM, descrição, categoria e unidade |
+| `GET` | `/api/regras` | Regras tributárias vigentes (filtros por produto, regime, operação e UF) |
+| `GET` | `/api/tributos` | Guia fiscal com faixas de alíquotas vigentes |
+| `POST` | `/api/calculos` | Realiza e persiste uma simulação |
+| `GET` | `/api/calculos/:id` | Consulta uma simulação salva |
+| `POST` | `/api/leads` | Envia contato |
+| `GET` | `/api/leads` | Consulta de leads (token administrativo) |
+| `GET` | `/api/admin/*` | Painel e exportações CSV (token administrativo) |
 
 ### Middlewares de Segurança
 - **seguranca** - Headers CSP, CORS restrito, XSS escape
@@ -90,7 +95,9 @@ npm install    # Instalar dependências
 npm run dev    # Iniciar em modo desenvolvimento (com hot-reload)
 npm start      # Iniciar o servidor
 npm test       # Executar testes automatizados
-npm run banco  # Recriar o banco de dados manualmente
+npm run banco  # Criar/migrar o banco e carregar dados iniciais
+npm run banco:backup             # Copiar o SQLite com segurança
+npm run banco:restaurar -- <db>  # Restaurar um backup (servidor parado)
 ```
 
 ---
@@ -118,26 +125,30 @@ npm run banco  # Recriar o banco de dados manualmente
 - **Layout gradeado** - Responsivo para mobile e desktop
 
 ### Endpoints consumidos pelo front-end
-- `GET /api/produtos` - Popula o select de produtos
-- `GET /api/guia` - Preenche a seção de guia fiscal
-- `POST /api/calcular` - Envia dados da simulação
-- `GET /api/leads` - (Administrador) Consulta leads cadastrados
+- `GET /api/produtos` - Popula o select e mostra os detalhes do produto
+- `GET /api/tributos` - Preenche os cartões do guia fiscal
+- `GET /api/regras` - Preenche a tabela de regras tributárias vigentes
+- `POST /api/calculos` - Envia a simulação e recebe o resultado
+- `POST /api/leads` - Envia o formulário de contato
 
 ---
 
 ## Banco de Dados (SQLite)
 
 ### Tabelas
-1. **produtos** - Produtos agrícolas cadastrados (5 produtos: soja, milho, café, leite, boi gordo)
-2. **regras_tributarias** - Alíquotas e regras de cálculo por regime e tipo de operação
-3. **simulacoes** - Histórico das simulações realizadas
+1. **produtos** - Produtos agrícolas com NCM, descrição, categoria, unidade e status
+2. **regras_tributarias** - Alíquotas por tributo, produto, regime, operação, UF e vigência
+3. **simulacoes** - Histórico das simulações com o resultado completo em JSON
 4. **leads** - Contatos do formulário de "Fale conosco"
+5. **acessos** - Registro de acesso sem IP (hash com sal) e retenção configurável
 
 ### Recursos
 - **CHECK constraints** - Validação de dados na inserção
 - **Índices** - Performance nas consultas
 - **Chaves estrangeiras** - Integridade relacional
-- **Dados iniciais** - SQL de seed em `API/banco/dados_iniciais.sql`
+- **Dados iniciais** - SQL de seed em `API/banco/dados_iniciais.sql` (demonstração; validar com contador)
+- **Migração automática** - Colunas novas são adicionadas sem apagar dados antigos
+- **Backup** - `npm run banco:backup` e `npm run banco:restaurar`
 
 ### Atualização de alíquotas
 Não edite código. Insira uma regra nova em `regras_tributarias` com `vigente_desde` na nova data e preencha `vigente_ate` da regra antiga. Detalhes em `documento/banco-de-dados.md`.
@@ -157,7 +168,7 @@ Não edite código. Insira uma regra nova em `regras_tributarias` com `vigente_d
 
 ## Testes
 
-- **16 testes automatizados** - Motor de cálculo, validações e integração com banco
+- **37 subtests automatizados** na API + **15** nos aplicativos + **11** de interface real (Playwright)
 - **23 casos manuais** - Em `documento/plano_de_testes.md`
 - Framework: `node --test` (Node.js nativo)
 
@@ -169,7 +180,10 @@ Não edite código. Insira uma regra nova em `regras_tributarias` com `vigente_d
 - **Root Directory**: `API`
 - **Build**: `npm install`
 - **Start**: `npm start`
-- Variáveis: `NODE_ENV=production` e `TOKEN_ADMIN` (opcional)
+- **Health Check**: `/api/saude`
+- Variáveis: `NODE_ENV=production`, `ARQUIVO_BANCO=/var/data/agrotax.db`, `TOKEN_ADMIN` e `SAL_REGISTRO`
+- Disco persistente montado em `/var/data` (o `render.yaml` descreve a configuração)
+- Se `/api/saude` responder 404, confira Root Directory/Start Command e o commit publicado
 
 ### Limitações do plano gratuito
 - Disco efêmero: SQLite volta ao estado inicial a cada deploy
@@ -199,7 +213,7 @@ Acesse o front-end em `http://localhost:5500` com Live Server, ou o API em `http
 
 ## Licença e Metadados
 
-- **Versão**: 2.0.0
+- **Versão**: 2.2.0
 - **Nome**: AgroTax
 - **Descrição**: Calculadora de estimativa tributária para o agronegócio
 - **Engines**: Node.js >= 18

@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | **Projeto** | AgroTax — calculadora de estimativa tributária para o agronegócio |
-| **Release** | 2.0.0 (`agrotax-api` 2.0.0) |
+| **Release** | 2.2.0 (`agrotax-api` 2.2.0) |
 | **Versão do documento** | 1.0 |
 | **Disciplina / Professor** | **[PREENCHER]** |
 | **Equipe** | **[PREENCHER: nome e função de cada integrante]** |
@@ -14,7 +14,7 @@
 | **Documentos relacionados** | `requisitos_de_usuario.md` (RU/UC), `historias_de_usuario.md` (HU), `requisitos_de_sistema.md` (RSF/RNF/L), `plano_de_testes.md`, `matriz_de_rastreabilidade.md` |
 
 > **Nota metodológica.** Este documento descreve o sistema **como ele está implementado** no repositório. A coluna
-> "Situação" dos módulos e requisitos foi conferida no código e nos **16 testes automatizados** (`npm test`).
+> "Situação" dos módulos e requisitos foi conferida no código e nos **37 subtests automatizados** (`npm test`).
 > Itens que ainda não existem aparecem como **[PROPOSTO]**. Datas, responsáveis e esforço **não foram informados**
 > pela equipe e, por isso, não são inventados aqui: estão marcados **[PREENCHER]**. As alíquotas da base inicial são
 > **exemplos de demonstração**, não valores oficiais.
@@ -63,7 +63,7 @@ deixando claro que não substitui a análise de um contador.
 | Código | Objetivo | Específico | Mensurável | Alcançável | Relevante | Prazo |
 |---|---|---|---|---|---|---|
 | OBJ-01 | Simular tributos de uma operação | ICMS, IPI, PIS, COFINS, Funrural e SENAR | Os 6 tributos aparecem em toda simulação (RSF04) | Motor puro e testado | Núcleo do produto | **[PREENCHER]** |
-| OBJ-02 | Persistir os dados em banco | Produtos, regras, simulações e leads em SQLite | 4 tabelas, chaves estrangeiras e `CHECK` ativos; carga inicial idempotente | Biblioteca embutida | Resolve a crítica de "sem banco de dados" | **[PREENCHER]** |
+| OBJ-02 | Persistir os dados em banco | Produtos, regras, simulações, leads e acessos em SQLite | 5 tabelas, chaves estrangeiras e `CHECK` ativos; carga inicial idempotente | Biblioteca embutida | Resolve a crítica de "sem banco de dados" | **[PREENCHER]** |
 | OBJ-03 | Manter alíquotas atualizáveis sem alterar código | Regras com `vigente_desde` e `vigente_ate` | Teste automatizado comprova troca de 12% para 18% em 2027 | Tabela única de regras | Legislação muda | **[PREENCHER]** |
 | OBJ-04 | Proteger a aplicação | Validação, SQL parametrizado, CSP, limite por IP, CORS, token | 13 controles listados em `seguranca.md`; entradas inválidas retornam 400 sem gravar | Controles padrão do Express | Resolve a crítica de "sem segurança" | **[PREENCHER]** |
 | OBJ-05 | Garantir qualidade verificável | Testes automatizados do motor, validadores e controladores | `npm test`: **16 passam, 0 falham** | Test runner nativo do Node | Evidência objetiva | **[PREENCHER]** |
@@ -146,7 +146,7 @@ AgroTax/
 │   │   ├── servicos/       calculadoraServico · guiaServico · leadServico
 │   │   ├── utilitarios/    calculadoraTributaria · validadores
 │   │   ├── app.js · server.js
-│   ├── testes/             3 arquivos, 16 testes
+│   ├── testes/             6 arquivos, 37 subtests
 │   ├── iniciarBanco.js · package.json · .env.example · .gitignore
 ├── front-end/              index.html · css/ · js/ · assets/
 ├── documento/              (este conjunto de documentos)
@@ -230,7 +230,7 @@ flowchart LR
 │   ├── 1.1.1 Declaração de escopo
 │   └── 1.1.2 Controle de mudanças (CHANGELOG)
 ├── 1.2 Banco de dados
-│   ├── 1.2.1 Modelagem (4 tabelas)
+│   ├── 1.2.1 Modelagem (5 tabelas)
 │   ├── 1.2.2 Script de estrutura (schema.sql)
 │   └── 1.2.3 Carga inicial (dados_iniciais.sql, iniciarBanco.js)
 ├── 1.3 API
@@ -260,7 +260,7 @@ flowchart LR
 | 1.3 | Código em `API/src` | Rotas respondem conforme `api.md`; testes passam | **[PREENCHER]** | **[PREENCHER]** |
 | 1.4 | `front-end/` | Simulação e contato funcionam em celular e computador | **[PREENCHER]** | **[PREENCHER]** |
 | 1.5 | `middlewares/` | Itens de `seguranca.md` presentes | **[PREENCHER]** | **[PREENCHER]** |
-| 1.6 | `API/testes/` e `plano_de_testes.md` | 16/16 testes; casos manuais executados e registrados | **[PREENCHER]** | **[PREENCHER]** |
+| 1.6 | `API/testes/`, `plano_de_testes.md` e `RELATORIO_DE_TESTES.md` | 37/37 subtests; interface e casos manuais registrados | **[PREENCHER]** | **[PREENCHER]** |
 | 1.7 | `documento/` | Matriz de rastreabilidade sem requisito órfão | **[PREENCHER]** | **[PREENCHER]** |
 | 1.8 | Site no ar e scripts | `iniciar.*` sobe o sistema; site responde em `/api/saude` | **[PREENCHER]** | **[PREENCHER]** |
 

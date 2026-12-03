@@ -3,7 +3,7 @@
 | Campo | Valor |
 |---|---|
 | **Versão do documento** | 1.0 |
-| **Sistema** | AgroTax `agrotax-api` 2.0.0 |
+| **Sistema** | AgroTax `agrotax-api` 2.2.0 |
 | **Finalidade** | Mostrar, para cada necessidade do usuário, onde ela é descrita, implementada e verificada. Serve para achar requisitos órfãos e medir o impacto de uma mudança |
 | **Documentos relacionados** | `escopo_do_projeto.md`, `requisitos_de_usuario.md`, `historias_de_usuario.md`, `requisitos_de_sistema.md`, `plano_de_testes.md` |
 
@@ -70,7 +70,7 @@
 | CA | Verificação |
 |---|---|
 | CA-01 Sistema sobe sem configuração | CT-M20 |
-| CA-02 Testes passam | `npm test` (16/16) |
+| CA-02 Testes passam | `npm test` (37/37) + `npm --prefix app test` (15/15) + Playwright (11/11) |
 | CA-03 Simulação de referência | CTRL (teste 12), CT-M03 |
 | CA-04 Entrada inválida rejeitada | VAL, CTRL, CT-M04, CT-M08, CT-M15 |
 | CA-05 Regra versionada | CT (teste 2), CT-M19 |
