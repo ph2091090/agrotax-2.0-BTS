@@ -3,7 +3,33 @@ import { API } from './utilitarios.js';
 
 const CHAVE = 'agrotax-token-admin';
 const $ = (id) => document.getElementById(id);
-let token = sessionStorage.getItem(CHAVE) || '';
+
+// No aplicativo desktop, o token é cifrado pelo processo principal do Electron
+// (safeStorage). No navegador, continua no sessionStorage da aba. A ponte é
+// necessária porque o preload roda isolado e não consegue alterar o storage da página.
+const ponteSessao =
+  typeof window !== 'undefined' && window.agrotaxDesktop && window.agrotaxDesktop.sessaoAdmin
+    ? window.agrotaxDesktop.sessaoAdmin
+    : null;
+
+function lerToken() {
+  if (ponteSessao) return ponteSessao.ler() || '';
+  return sessionStorage.getItem(CHAVE) || '';
+}
+
+function gravarToken(valor) {
+  if (ponteSessao) return ponteSessao.gravar(valor);
+  sessionStorage.setItem(CHAVE, valor);
+  return Promise.resolve(true);
+}
+
+function removerToken() {
+  if (ponteSessao) return ponteSessao.remover();
+  sessionStorage.removeItem(CHAVE);
+  return Promise.resolve(true);
+}
+
+let token = lerToken();
 let produtos = [];
 let editandoId = null;
 
@@ -249,7 +275,7 @@ $('form-token').addEventListener('submit', async (ev) => {
   erro('');
   try {
     await carregar();
-    sessionStorage.setItem(CHAVE, token);
+    await gravarToken(token);
     $('form-token').hidden = true;
   } catch (e) {
     erro(e.message);
@@ -268,5 +294,5 @@ if (token) {
     .then(() => {
       $('form-token').hidden = true;
     })
-    .catch(() => sessionStorage.removeItem(CHAVE));
+    .catch(() => removerToken());
 }

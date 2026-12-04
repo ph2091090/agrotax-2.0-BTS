@@ -64,15 +64,9 @@ function migrarRegrasTributarias() {
 }
 
 function migrar() {
-  adicionarColunas('produtos', {
-    descricao: 'TEXT',
-    categoria: 'TEXT',
-    unidade_medida: "TEXT NOT NULL DEFAULT 'kg'",
-    criado_em: 'TEXT',
-  });
-  banco.exec("UPDATE produtos SET unidade_medida = 'kg' WHERE unidade_medida IS NULL OR TRIM(unidade_medida) = ''");
-  banco.exec('UPDATE produtos SET criado_em = datetime(\'now\') WHERE criado_em IS NULL');
-
+  // As colunas de produtos (inclusive "unidade_medida") são tratadas em
+  // banco/migracoes.js, que precisa ver a estrutura original para copiar os
+  // valores legados de "unidade" sem sobrescrever cadastros novos.
   migrarRegrasTributarias();
   adicionarColunas('regras_tributarias', {
     estado_origem: "TEXT NOT NULL DEFAULT '*'",

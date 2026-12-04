@@ -21,41 +21,6 @@ function toast(mensagem) {
   el.__agrotaxTimer = setTimeout(() => el.classList.remove('mostrar'), 4000);
 }
 
-function instalarcacheSessao() {
-  const nativo = window.sessionStorage;
-  const shim = {
-    getItem(chave) {
-      return chave === CHAVE_TOKEN ? (tokenCache || null) : nativo.getItem(chave);
-    },
-    setItem(chave, valor) {
-      if (chave === CHAVE_TOKEN) {
-        tokenCache = String(valor);
-        ipcRenderer.invoke('agrotax:session:set', chave, tokenCache).catch(() => {});
-      } else nativo.setItem(chave, valor);
-    },
-    removeItem(chave) {
-      if (chave === CHAVE_TOKEN) {
-        tokenCache = '';
-        ipcRenderer.invoke('agrotax:session:remove', chave).catch(() => {});
-      } else nativo.removeItem(chave);
-    },
-    clear() {
-      tokenCache = '';
-      ipcRenderer.invoke('agrotax:session:remove', CHAVE_TOKEN).catch(() => {});
-      nativo.clear();
-    },
-    key(indice) {
-      return indice === 0 && tokenCache ? CHAVE_TOKEN : nativo.key(tokenCache ? indice - 1 : indice);
-    },
-    get length() { return nativo.length + (tokenCache ? 1 : 0); },
-  };
-  try {
-    Object.defineProperty(window, 'sessionStorage', { value: shim, configurable: false });
-  } catch (e) {
-    console.warn('[AgroTax] Não foi possível estender sessionStorage; usando comportamento padrão.');
-  }
-}
-
 function instalarEstilo() {
   try {
     const css = ipcRenderer.sendSync('agrotax:cssSync');
@@ -151,7 +116,6 @@ function instalarFetch() {
 }
 
 function iniciar() {
-  instalarcacheSessao();
   instalarEstilo();
   instalarNavegacao();
   instalarLinks();
@@ -166,6 +130,26 @@ else iniciar();
 contextBridge.exposeInMainWorld('agrotaxDesktop', Object.freeze({
   isNative: true,
   plataforma,
+  // O token administrativo não pode usar sessionStorage do site: com
+  // contextIsolation o preload roda em outro mundo e não alcança o storage da
+  // página. Esta ponte grava de forma cifrada (safeStorage) no processo main.
+  sessaoAdmin: Object.freeze({
+    ler: () => tokenCache,
+    gravar: (valor) => {
+      tokenCache = valor === null || valor === undefined ? '' : String(valor);
+      return ipcRenderer
+        .invoke('agrotax:session:set', CHAVE_TOKEN, tokenCache)
+        .then(() => true)
+        .catch(() => false);
+    },
+    remover: () => {
+      tokenCache = '';
+      return ipcRenderer
+        .invoke('agrotax:session:remove', CHAVE_TOKEN)
+        .then(() => true)
+        .catch(() => false);
+    },
+  }),
   notificar: (opcoes) => ipcRenderer.invoke('agrotax:notificar', opcoes),
   salvarTexto: (opcoes) => ipcRenderer.invoke('agrotax:salvarTexto', opcoes),
   abrirArquivo: (arquivo) => ipcRenderer.invoke('agrotax:abrirArquivo', arquivo),

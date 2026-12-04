@@ -18,6 +18,7 @@ function colunas(tabela) {
 
 function migrarProdutos() {
   const existentes = colunas('produtos');
+  const tinhaUnidadeMedida = existentes.has('unidade_medida');
   for (const [nome, definicao] of Object.entries(COLUNAS_PRODUTOS)) {
     if (!existentes.has(nome)) {
       banco.exec(`ALTER TABLE produtos ADD COLUMN ${nome} ${definicao}`);
@@ -26,12 +27,21 @@ function migrarProdutos() {
   }
   // Uma versão intermediária usava a coluna "unidade"; copia os valores para
   // "unidade_medida" antes de qualquer outra rotina depender do novo nome.
-  if (colunas('produtos').has('unidade')) {
+  //
+  // Se "unidade_medida" acabou de ser criada, todas as linhas antigas receberam
+  // o default 'kg', então o valor legado de "unidade" é a fonte da verdade.
+  // Se a coluna já existia, copia apenas onde estiver vazia: assim um produto
+  // novo cadastrado como 'kg' NÃO é sobrescrito pelo default legado 'un' a cada
+  // reinício do servidor.
+  if (existentes.has('unidade')) {
+    const filtro = tinhaUnidadeMedida
+      ? "(unidade_medida IS NULL OR TRIM(unidade_medida) = '')"
+      : '1 = 1';
     banco.exec(`
       UPDATE produtos
          SET unidade_medida = unidade
        WHERE unidade IS NOT NULL AND TRIM(unidade) <> ''
-         AND (unidade_medida IS NULL OR TRIM(unidade_medida) = '' OR unidade_medida = 'kg')
+         AND ${filtro}
     `);
   }
 
