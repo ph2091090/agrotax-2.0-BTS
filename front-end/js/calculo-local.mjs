@@ -5,7 +5,9 @@
 // catálogo e estas regras — os MESMOS dados iniciais do banco (API/banco/dados_iniciais.sql)
 // — para que a calculadora continue funcionando. A interface avisa que está em modo offline.
 //
-// Os preços ficam null de propósito: o sistema não inventa preços de mercado.
+// Os preços abaixo são valores de REFERÊNCIA (exemplo) para demonstração do catálogo.
+// O sistema não busca cotações de mercado: confirme sempre com o fornecedor/contador
+// e atualize pelo painel administrativo antes de usar em produção.
 
 export const ORDEM_TRIBUTOS = ['ICMS', 'IPI', 'PIS', 'COFINS', 'FUNRURAL', 'SENAR'];
 
@@ -21,11 +23,11 @@ export const INFO_TRIBUTOS = {
 export const CATALOGO_PADRAO = {
   atualizado_em: '2026-12-03',
   produtos: [
-    { id: 1, nome: 'Soja em grão', ncm: '1201.90.00', categoria: 'Grãos', descricao: 'Soja em grão para comercialização.', unidade: 'kg', preco_centavos: null, imagem_url: '', ativo: true },
-    { id: 2, nome: 'Milho em grão', ncm: '1005.90.10', categoria: 'Grãos', descricao: 'Milho em grão para comercialização.', unidade: 'kg', preco_centavos: null, imagem_url: '', ativo: true },
-    { id: 3, nome: 'Café cru em grão', ncm: '0901.11.10', categoria: 'Café', descricao: 'Café cru beneficiado ou não, em grão.', unidade: 'kg', preco_centavos: null, imagem_url: '', ativo: true },
-    { id: 4, nome: 'Boi gordo', ncm: '0102.29.90', categoria: 'Pecuária', descricao: 'Bovino vivo destinado ao abate.', unidade: 'cabeça', preco_centavos: null, imagem_url: '', ativo: true },
-    { id: 5, nome: 'Leite in natura', ncm: '0401.20.10', categoria: 'Lácteos', descricao: 'Leite cru refrigerado ou não, a granel.', unidade: 'litro', preco_centavos: null, imagem_url: '', ativo: true },
+    { id: 1, nome: 'Soja em grão', ncm: '1201.90.00', categoria: 'Grãos', descricao: 'Soja em grão para comercialização. Preço de referência (exemplo).', unidade: 'kg', preco_centavos: 230, imagem_url: '', ativo: true },
+    { id: 2, nome: 'Milho em grão', ncm: '1005.90.10', categoria: 'Grãos', descricao: 'Milho em grão para comercialização. Preço de referência (exemplo).', unidade: 'kg', preco_centavos: 100, imagem_url: '', ativo: true },
+    { id: 3, nome: 'Café cru em grão', ncm: '0901.11.10', categoria: 'Café', descricao: 'Café cru beneficiado ou não, em grão. Preço de referência (exemplo).', unidade: 'kg', preco_centavos: 2000, imagem_url: '', ativo: true },
+    { id: 4, nome: 'Boi gordo', ncm: '0102.29.90', categoria: 'Pecuária', descricao: 'Bovino vivo destinado ao abate. Preço de referência (exemplo).', unidade: 'cabeça', preco_centavos: 320000, imagem_url: '', ativo: true },
+    { id: 5, nome: 'Leite in natura', ncm: '0401.20.10', categoria: 'Lácteos', descricao: 'Leite cru refrigerado ou não, a granel. Preço de referência (exemplo).', unidade: 'litro', preco_centavos: 250, imagem_url: '', ativo: true },
   ],
   regras: [
     { tributo: 'ICMS', produto_id: 0, regime: '*', operacao: '*', aliquota: 12, vigente_desde: '2024-01-01', vigente_ate: null, observacao: 'Alíquota de referência (exemplo)' },

@@ -1,16 +1,25 @@
 -- ATENÇÃO: produtos e alíquotas abaixo são EXEMPLOS para demonstração.
 -- Confirme os valores com um contador antes de usar de verdade.
 -- A coluna "fonte" identifica a origem do dado; as regras iniciais NÃO são legislação vigente.
--- Os PREÇOS ficam em branco de propósito: o sistema não inventa preços de mercado.
--- Cadastre os valores reais em /admin-produtos.html (ou POST/PATCH /api/admin/produtos)
--- depois de confirmar com o fornecedor. Confirme também o NCM com um contador.
+-- Os PREÇOS abaixo são valores de REFERÊNCIA (exemplo) para o catálogo funcionar na
+-- demonstração. O sistema não busca cotações de mercado: cadastre/atualize os valores
+-- reais em /admin-produtos.html (ou POST/PATCH /api/admin/produtos) depois de confirmar
+-- com o fornecedor. Confirme também o NCM com um contador.
 
-INSERT OR IGNORE INTO produtos (nome, ncm, descricao, categoria, unidade_medida) VALUES
-  ('Soja em grão',     '1201.90.00', 'Grão de soja para comercialização.',              'Grãos',        'kg'),
-  ('Milho em grão',    '1005.90.10', 'Milho em grão para comercialização.',             'Grãos',        'kg'),
-  ('Café cru em grão', '0901.11.10', 'Café cru beneficiado ou não, em grão.',           'Café',         'kg'),
-  ('Boi gordo',        '0102.29.90', 'Bovino vivo destinado ao abate.',                  'Pecuária',     'cabeça'),
-  ('Leite in natura',  '0401.20.10', 'Leite cru refrigerado ou não, a granel.',         'Lácteos',      'litro');
+INSERT OR IGNORE INTO produtos (nome, ncm, descricao, categoria, unidade_medida, preco_centavos) VALUES
+  ('Soja em grão',     '1201.90.00', 'Grão de soja para comercialização.',              'Grãos',        'kg',     230),
+  ('Milho em grão',    '1005.90.10', 'Milho em grão para comercialização.',             'Grãos',        'kg',     100),
+  ('Café cru em grão', '0901.11.10', 'Café cru beneficiado ou não, em grão.',           'Café',         'kg',     2000),
+  ('Boi gordo',        '0102.29.90', 'Bovino vivo destinado ao abate.',                  'Pecuária',     'cabeça', 320000),
+  ('Leite in natura',  '0401.20.10', 'Leite cru refrigerado ou não, a granel.',         'Lácteos',      'litro',  250);
+
+-- Bancos criados antes desta versão têm os produtos, mas sem preço. Preenche o valor de
+-- referência apenas quando ainda não há preço cadastrado (não sobrescreve valores reais).
+UPDATE produtos SET preco_centavos = 230    WHERE nome = 'Soja em grão'     AND preco_centavos IS NULL;
+UPDATE produtos SET preco_centavos = 100    WHERE nome = 'Milho em grão'    AND preco_centavos IS NULL;
+UPDATE produtos SET preco_centavos = 2000   WHERE nome = 'Café cru em grão' AND preco_centavos IS NULL;
+UPDATE produtos SET preco_centavos = 320000 WHERE nome = 'Boi gordo'        AND preco_centavos IS NULL;
+UPDATE produtos SET preco_centavos = 250    WHERE nome = 'Leite in natura'  AND preco_centavos IS NULL;
 
 -- Bancos criados antes da versão 2.1 já têm os produtos, mas sem os novos campos.
 UPDATE produtos SET

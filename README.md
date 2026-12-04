@@ -136,7 +136,7 @@ Guia completo: `documento/GUIA_CONFIGURACAO_BANCO.md`.
    ```
 2. Reinicie a API (`npm start` ou `npm run dev`).
 3. Abra `http://localhost:3000/admin-produtos.html` (ou, no site publicado, `/admin-produtos.html`).
-4. Informe o token, crie o produto (nome, NCM, categoria, unidade de medida, descrição, imagem opcional) e informe o **preço real confirmado**. O sistema **não inventa preços de mercado**: enquanto não houver preço, aparece “Não informado”.
+4. Informe o token, crie o produto (nome, NCM, categoria, unidade de medida, descrição, imagem opcional) e informe o **preço real confirmado**. Os dados iniciais trazem **preços de referência (exemplo)** para o catálogo já funcionar; o sistema **não busca cotações de mercado**, então confirme e atualize os valores. Enquanto não houver preço, aparece “Não informado”.
 5. O catálogo público fica em `/produtos.html`; a calculadora usa os produtos ativos.
 6. Cada alteração de preço grava uma linha em `produto_precos` (histórico). A exclusão padrão é lógica (desativa); a definitiva só é permitida se o produto não tiver simulações.
 

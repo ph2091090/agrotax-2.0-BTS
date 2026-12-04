@@ -38,18 +38,26 @@ test('GET /api/saude responde 200', async () => {
   assert.equal(r.corpo.dados.status, 'ok');
 });
 
-test('catálogo público lista os produtos de exemplo sem inventar preços', async () => {
+test('catálogo público lista os produtos de exemplo com preços de referência', async () => {
   const r = await pedir('/api/produtos');
   assert.equal(r.status, 200);
   assert.ok(Array.isArray(r.corpo.dados));
   assert.equal(r.corpo.dados.length, 5);
   assert.equal(r.headers.get('x-total-count'), '5');
   for (const produto of r.corpo.dados) {
-    assert.equal(produto.preco_centavos, null);
-    assert.equal(produto.tem_preco, false);
+    assert.equal(typeof produto.preco_centavos, 'number');
+    assert.ok(produto.preco_centavos > 0);
+    assert.equal(produto.tem_preco, true);
     assert.ok(produto.nome);
     assert.ok(produto.ncm);
   }
+});
+
+test('filtro comPreco retorna os produtos que já têm preço', async () => {
+  const r = await pedir('/api/produtos/busca?comPreco=1');
+  assert.equal(r.status, 200);
+  assert.equal(r.corpo.dados.total, 5);
+  assert.ok(r.corpo.dados.itens.every((p) => p.tem_preco && p.preco_centavos > 0));
 });
 
 test('pesquisa, filtro por categoria e paginação funcionam', async () => {
@@ -148,7 +156,7 @@ test('CRUD completo: cria, lê, atualiza preço, histórico e exclui', async () 
   const estatisticas = await pedir('/api/admin/produtos/estatisticas', { headers: auth });
   assert.equal(estatisticas.status, 200);
   assert.equal(estatisticas.corpo.dados.total, 6);
-  assert.equal(estatisticas.corpo.dados.comPreco, 1);
+  assert.equal(estatisticas.corpo.dados.comPreco, 6);
 
   const removido = await pedir(`/api/admin/produtos/${id}?definitivo=1`, { method: 'DELETE', headers: auth });
   assert.equal(removido.status, 200);

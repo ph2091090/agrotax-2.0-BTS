@@ -1,5 +1,6 @@
 // Catálogo público. Consome a API central (/api/produtos/busca).
-// Se o servidor estiver indisponível, avisa e mostra o catálogo local de exemplo (sem preços).
+// Se o servidor estiver indisponível, avisa e mostra o catálogo local de exemplo
+// (com preços de referência).
 import { api, esc, dinheiro, aviso } from './utilitarios.js';
 import { iniciarTema } from './tema.js';
 import { CATALOGO_PADRAO } from './calculo-local.mjs';
@@ -9,7 +10,8 @@ const $ = (id) => document.getElementById(id);
 const estado = { carregando: true, erro: false, offline: false, itens: [], total: 0 };
 
 function cartao(p) {
-  const preco = p.preco_centavos === null || p.preco_centavos === undefined ? 'Não informado' : dinheiro(p.preco_centavos);
+  const temPreco = p.preco_centavos !== null && p.preco_centavos !== undefined;
+  const preco = temPreco ? dinheiro(p.preco_centavos) : 'Não informado';
   const unidade = p.unidade ? ` / ${p.unidade}` : '';
   const imagem = p.imagem_url
     ? `<img class="produto-imagem" src="${esc(p.imagem_url)}" alt="" loading="lazy" referrerpolicy="no-referrer">`
@@ -20,7 +22,7 @@ function cartao(p) {
     <p class="produto-meta">${esc(p.categoria || 'Sem categoria')}${p.ncm ? ` · NCM ${esc(p.ncm)}` : ''}</p>
     ${p.descricao ? `<p>${esc(p.descricao)}</p>` : ''}
     <p class="produto-preco"><strong>${esc(preco)}</strong>${esc(unidade)}</p>
-    ${p.tem_preco ? '' : '<small class="apagado">Preço ainda não cadastrado pelo administrador.</small>'}
+    ${temPreco ? '' : '<small class="apagado">Preço ainda não cadastrado pelo administrador.</small>'}
   </article>`;
 }
 
@@ -72,7 +74,7 @@ async function carregar() {
     estado.erro = false;
     estado.itens = filtrarLocal(CATALOGO_PADRAO.produtos);
     estado.total = estado.itens.length;
-    aviso('Servidor indisponível: usando o catálogo local de exemplo, sem preços.');
+    aviso('Servidor indisponível: usando o catálogo local com preços de referência (exemplo).');
   } finally {
     estado.carregando = false;
     montar();
@@ -89,6 +91,7 @@ function filtrarLocal(produtos) {
     );
   }
   if (categoria) itens = itens.filter((p) => p.categoria === categoria);
+  if ($('com-preco').checked) itens = itens.filter((p) => p.preco_centavos !== null && p.preco_centavos !== undefined);
   const ordenar = $('ordenar').value;
   const sinal = $('direcao').value === 'desc' ? -1 : 1;
   itens.sort((a, b) => {

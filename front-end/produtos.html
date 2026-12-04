@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AgroTax — Produtos e preços</title>
-<meta name="description" content="Consulte os produtos cadastrados no AgroTax. Os preços são informados pelo administrador e não são estimativas de mercado.">
+<meta name="description" content="Consulte os produtos cadastrados no AgroTax. Os preços de referência são exemplos e devem ser confirmados com o fornecedor.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <script src="js/tema-inicio.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,7 +30,7 @@
 <main class="conteiner secao">
   <p class="sobretitulo">Catálogo</p>
   <h1 class="titulo">Produtos e preços</h1>
-  <p class="subtitulo">Os preços abaixo são cadastrados manualmente pelo administrador com base em informações confirmadas. O AgroTax não estima preços de mercado. Confirme sempre com o fornecedor ou contador.</p>
+  <p class="subtitulo">Os preços abaixo são valores de referência (exemplo) para demonstração. O AgroTax não busca cotações de mercado: confirme sempre com o fornecedor ou contador e atualize pelo painel administrativo.</p>
 
   <form id="filtros" class="painel contato" novalidate>
     <label><span>Buscar</span><input id="busca" placeholder="Nome, NCM, categoria ou descrição"></label>
@@ -49,7 +49,7 @@
     <label class="linha"><input id="com-preco" type="checkbox"> <span>Somente com preço informado</span></label>
   </form>
 
-  <p class="aviso">Preços marcados como “Não informado” ainda não foram cadastrados. Um administrador pode cadastrá-los em <a href="admin-produtos.html">Produtos e preços (admin)</a>.</p>
+  <p class="aviso">Preços marcados como “Não informado” ainda não foram cadastrados. Os demais são referências de exemplo e podem ser atualizados em <a href="admin-produtos.html">Produtos e preços (admin)</a>.</p>
 
   <div class="grade3" id="lista-produtos"><p class="apagado">Carregando produtos…</p></div>
   <p class="apagado" id="resumo"></p>
