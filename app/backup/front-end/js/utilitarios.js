@@ -51,9 +51,19 @@ export async function api(caminho, { metodo = 'GET', corpo, tempoLimiteMs = 1500
   } finally {
     clearTimeout(timer);
   }
-  const json = await resp
-    .json()
-    .catch(() => ({ sucesso: false, erro: t('util.resposta_invalida') }));
+  let json;
+  try {
+    json = await resp.json();
+  } catch {
+    json = null;
+  }
+  if (!json || typeof json !== 'object') {
+    const falha = new Error(t('util.resposta_invalida'));
+    falha.status = resp.status;
+    falha.semConexao = true;
+    falha.respostaInvalida = true;
+    throw falha;
+  }
   if (!json.sucesso) {
     const falha = new Error(json.erro || t('util.erro_inesperado'));
     falha.status = resp.status;
