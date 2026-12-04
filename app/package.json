@@ -2,9 +2,12 @@
   "name": "agrotax-apps",
   "version": "2.1.0",
   "private": true,
-  "description": "Clients Android, Windows e Linux/Ubuntu do AgroTax (reaproveitam a API e o site originais)",
+  "description": "Calculadora tributária e catálogo de produtos do AgroTax",
   "homepage": "https://agrotax-2-0-bts.onrender.com/",
-  "author": "AgroTax",
+  "author": {
+    "name": "AgroTax",
+    "url": "https://agrotax-2-0-bts.onrender.com/"
+  },
   "scripts": {
     "assets": "node scripts/generate-assets.js",
     "sync": "node scripts/sync-web.js && cap sync android",
@@ -12,6 +15,9 @@
     "android:build": "node scripts/build-android.js",
     "windows": "electron .",
     "windows:build": "node scripts/build-windows.js",
+    "windows:verify": "node scripts/verify-windows.js",
+    "windows:sign": "node scripts/sign-windows.js",
+    "windows:store": "node scripts/build-store.js",
     "linux": "electron .",
     "linux:build": "node scripts/build-linux.js",
     "test": "node --test tests/*.test.js"
@@ -38,7 +44,7 @@
   "build": {
     "appId": "br.com.agrotax.desktop",
     "productName": "AGROTAX",
-    "copyright": "Copyright (c) 2026 AgroTax",
+    "copyright": "Copyright (C) 2026 AgroTax",
     "directories": {
       "output": "build/windows",
       "buildResources": "assets/icons"
@@ -48,11 +54,13 @@
       "assets/**/*",
       "windows/**/*",
       "shared/**/*",
-      "node_modules/**/*",
-      "!**/node_modules/*/{CHANGELOG.md,README.md,readme.md}",
-      "!**/node_modules/.bin",
-      "!**/node_modules/**/android/**",
-      "!**/node_modules/**/ios/**",
+      "!node_modules/**/*",
+      "!tests/**/*",
+      "!scripts/**/*",
+      "!docs/**/*",
+      "!backup/**/*",
+      "!android/**/*",
+      "!capacitor.config.json",
       "!**/*.map"
     ],
     "win": {
@@ -65,8 +73,24 @@
         }
       ],
       "icon": "assets/icons/agrotax.ico",
+      "executableName": "Agrotax",
       "signAndEditExecutable": false,
-      "legalTrademarks": "AgroTax"
+      "requestedExecutionLevel": "asInvoker",
+      "forceCodeSigning": false,
+      "verifyUpdateCodeSignature": false,
+      "signingHashAlgorithms": [
+        "sha256"
+      ],
+      "rfc3161TimeStampServer": "http://timestamp.digicert.com",
+      "legalTrademarks": "AGROTAX"
+    },
+    "appx": {
+      "applicationId": "AgroTax",
+      "displayName": "AGROTAX",
+      "publisherDisplayName": "AgroTax",
+      "languages": [
+        "pt-BR"
+      ]
     },
     "portable": {
       "artifactName": "Agrotax.exe"

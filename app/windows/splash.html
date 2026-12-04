@@ -6,7 +6,7 @@
 <style>
   * { box-sizing: border-box; }
   body { margin:0; height:100vh; display:grid; place-content:center; justify-items:center; gap:18px; background:#2f8f5b; color:#fff; font-family:Ubuntu,system-ui,sans-serif; }
-  .marca { width:86px; height:86px; border-radius:22px; background:#fff; color:#2f8f5b; display:grid; place-items:center; font-weight:700; font-size:1.5rem; box-shadow:0 12px 30px rgba(0,0,0,.18); }
+  .marca { width:86px; height:86px; border-radius:22px; background:#fff; display:block; box-shadow:0 12px 30px rgba(0,0,0,.18); }
   h1 { margin:0; font-size:1.1rem; letter-spacing:.12em; }
   p { margin:0; font-size:.82rem; opacity:.85; }
   .linha { width:180px; height:3px; border-radius:3px; background:rgba(255,255,255,.28); overflow:hidden; }
@@ -15,7 +15,7 @@
 </style>
 </head>
 <body>
-  <div class="marca" aria-hidden="true">Agro</div>
+  <img class="marca" src="../assets/branding/agrotax-icon-512.png" alt="" aria-hidden="true">
   <h1>AGROTAX</h1>
   <div class="linha" aria-hidden="true"></div>
   <p>Calculadora tributária para o agronegócio</p>

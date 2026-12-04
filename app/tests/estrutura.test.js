@@ -107,9 +107,16 @@ test('build Windows não depende de Wine e gera portátil + instalador', () => {
   const pkg = JSON.parse(ler('package.json'));
   assert.deepEqual(pkg.build.win.target, [{ target: 'portable', arch: ['x64'] }]);
   assert.equal(pkg.build.win.signAndEditExecutable, false);
+  assert.equal(pkg.build.win.executableName, 'Agrotax');
+  assert.equal(pkg.build.win.requestedExecutionLevel, 'asInvoker');
+  assert.equal(pkg.build.win.forceCodeSigning, false);
+  assert.ok(pkg.build.win.signingHashAlgorithms.includes('sha256'));
+  assert.ok(pkg.build.win.rfc3161TimeStampServer);
+  assert.ok(pkg.build.files.includes('!node_modules/**/*'));
   const codigo = ler('scripts/build-windows.js');
   assert.ok(codigo.includes('Agrotax.exe'));
   assert.ok(codigo.includes('Agrotax-Setup.exe'));
+  assert.match(codigo, /--prepackaged/);
 });
 
 test('marcação de PE e instalador usam ferramentas locais', () => {
@@ -135,10 +142,42 @@ test('artefatos finais Windows não são reescritos após a compilação', () =>
   const build = ler('scripts/build-windows.js');
   assert.match(instalador, /VIProductVersion/);
   assert.match(instalador, /VIAddVersionKey/);
-  assert.match(instalador, /marcaExecutavel\(exe, icon, versao\)/);
-  assert.doesNotMatch(instalador, /marcaExecutavel\(instalador/);
+  assert.match(instalador, /EstimatedSize/);
+  assert.match(instalador, /QuietUninstallString/);
+  assert.match(instalador, /MUI2\.nsh/);
+  assert.doesNotMatch(instalador, /marcaExecutavel/);
+  assert.match(build, /marcaExecutavel\(exeDesempacotado/);
   assert.doesNotMatch(build, /marcaExecutavel\(portatil/);
-  assert.match(build, /for \(const alvo of \[portatil, instalador, desempacotado, payload/);
+  assert.match(build, /for \(const alvo of \[portatil, instalador, desempacotado, payload, scriptNsis/);
+});
+
+test('assinatura e Microsoft Store ficam preparadas sem certificados embutidos', () => {
+  const assinatura = ler('scripts/sign-windows.js');
+  assert.match(assinatura, /signtool/);
+  assert.match(assinatura, /SHA256/);
+  assert.match(assinatura, /timestamp/i);
+  assert.doesNotMatch(assinatura, /BEGIN (RSA |EC |OPENSSH )?PRIVATE KEY/);
+  const loja = ler('scripts/build-store.js');
+  assert.match(loja, /AGROTAX_STORE_IDENTITY_NAME/);
+  assert.match(loja, /AGROTAX_STORE_PUBLISHER/);
+  assert.match(loja, /appx/);
+  const verificacao = ler('scripts/verify-windows.js');
+  assert.match(verificacao, /OriginalFilename/);
+  assert.match(verificacao, /LegalTrademarks/);
+});
+
+test('main restringe sessoes, arquivos e permissoes', () => {
+  const main = ler('windows/main.js');
+  assert.match(main, /webviewTag: false/);
+  assert.match(main, /setPermissionCheckHandler/);
+  assert.match(main, /caminhoPermitido/);
+  assert.match(main, /CHAVES_SESSAO/);
+  assert.match(main, /setAppUserModelId/);
+});
+
+test('abertura e modo offline usam o icone personalizado', () => {
+  assert.match(ler('windows/splash.html'), /agrotax-icon-512\.png/);
+  assert.match(ler('windows/offline.html'), /agrotax-icon-512\.png/);
 });
 
 test('build Linux gera .deb e AppImage com metadados oficiais', () => {

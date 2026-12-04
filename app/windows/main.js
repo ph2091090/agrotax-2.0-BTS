@@ -3,6 +3,11 @@ const fs = require('fs');
 const net = require('net');
 const { app, BrowserWindow, Menu, Notification, ipcMain, session, shell, dialog } = require('electron');
 
+if (process.platform === 'win32') {
+  // Agrupa janelas e notificacoes sob a identidade do produto no Windows.
+  app.setAppUserModelId('br.com.agrotax.desktop');
+}
+
 if (process.platform === 'linux' && app.isPackaged) {
   app.commandLine.appendSwitch('disable-gpu');
   app.commandLine.appendSwitch('disable-dev-shm-usage');
@@ -69,8 +74,14 @@ function safeStorage() {
   return require('electron').safeStorage;
 }
 
+const CHAVES_SESSAO = new Set(['agrotax-token-admin']);
+
+function chaveSessaoValida(chave) {
+  return CHAVES_SESSAO.has(String(chave || ''));
+}
+
 function lerValorSessao(chave) {
-  return descriptografar(cacheSessao[chave]);
+  return chaveSessaoValida(chave) ? descriptografar(cacheSessao[chave]) : '';
 }
 
 function gravarValorSessao(chave, valor) {
@@ -176,6 +187,8 @@ function criarJanela() {
       nodeIntegration: false,
       nodeIntegrationInWorker: false,
       sandbox: true,
+      webviewTag: false,
+      navigateOnDragDrop: false,
       webSecurity: true,
       allowRunningInsecureContent: false,
       experimentalFeatures: false,
@@ -213,9 +226,11 @@ function criarJanela() {
 
 function configurarSessao() {
   const padrao = session.defaultSession;
+  const permissoesPermitidas = new Set(['clipboard-read', 'clipboard-write']);
   padrao.setPermissionRequestHandler((webContents, permissao, callback) => {
-    callback(['clipboard-read', 'clipboard-write'].includes(permissao));
+    callback(permissoesPermitidas.has(permissao));
   });
+  padrao.setPermissionCheckHandler((webContents, permissao) => permissoesPermitidas.has(permissao));
   padrao.on('will-download', (evento, item) => {
     const destino = path.join(app.getPath('downloads'), item.getFilename().replace(/[^\w.-]/g, '_'));
     item.setSavePath(destino);
@@ -286,10 +301,28 @@ function irPara(caminho) {
   janela.loadURL(new URL(caminho, urlBase).href);
 }
 
+function caminhoPermitido(arquivo) {
+  try {
+    const resolvido = path.resolve(String(arquivo));
+    const bases = ['downloads', 'documents', 'temp', 'userData']
+      .map((chave) => path.resolve(app.getPath(chave)));
+    return bases.some((base) => resolvido === base || resolvido.startsWith(base + path.sep));
+  } catch (e) {
+    return false;
+  }
+}
+
 function registrarIpc() {
   ipcMain.on('agrotax:session:getSync', (evento, chave) => { evento.returnValue = lerValorSessao(chave); });
-  ipcMain.handle('agrotax:session:set', (evento, chave, valor) => gravarValorSessao(chave, valor));
-  ipcMain.handle('agrotax:session:remove', (evento, chave) => { removerValorSessao(chave); return true; });
+  ipcMain.handle('agrotax:session:set', (evento, chave, valor) => {
+    if (!chaveSessaoValida(chave)) return false;
+    return gravarValorSessao(chave, valor);
+  });
+  ipcMain.handle('agrotax:session:remove', (evento, chave) => {
+    if (!chaveSessaoValida(chave)) return false;
+    removerValorSessao(chave);
+    return true;
+  });
   ipcMain.handle('agrotax:abrirExterno', (evento, endereco) => abrirExterno(endereco));
   ipcMain.handle('agrotax:notificar', (evento, opcoes) => {
     const dados = opcoes || {};
@@ -314,7 +347,7 @@ function registrarIpc() {
     return resposta.filePath;
   });
   ipcMain.handle('agrotax:abrirArquivo', (evento, arquivo) => {
-    if (typeof arquivo !== 'string' || !fs.existsSync(arquivo)) return false;
+    if (typeof arquivo !== 'string' || !fs.existsSync(arquivo) || !caminhoPermitido(arquivo)) return false;
     shell.openPath(arquivo);
     return true;
   });
