@@ -408,3 +408,45 @@ git push origin main
 ```
 
 Se o push falhar por credencial, o commit permanece local e pode ser enviado depois com o comando acima após autenticar (`gh auth login` ou token).
+
+---
+
+## 11. Verificação independente de 03/12/2026
+
+Esta seção registra o que foi reexecutado a partir dos arquivos e artefatos, sem reaproveitar conclusões anteriores.
+
+### Revalidado com sucesso
+
+- API: `node --test` em `API/` com Node 20.18.3 — **47/47 testes**.
+- Aplicativo: `node --test tests` em `app/` com Node 20.18.3 — **16/16 testes**.
+- Windows portátil `Agrotax.exe` e `win-unpacked/AGROTAX.exe`: calculadora, catálogo, busca, filtro por categoria, login administrativo, cadastro, edição de preço, histórico, preload/IPC e modo offline — **18/18 verificações** em cada executável.
+- Instalador `Agrotax-Setup.exe`: instalação silenciosa, execução do app instalado, persistência após reiniciar, restauração segura do token e desinstalação (arquivos, registro e atalhos removidos).
+- Persistência real no SQLite: produto e preço sobrevivem ao reinício do servidor.
+- Migração de bancos antigos: valores legados de `unidade` são copiados para `unidade_medida` sem sobrescrever cadastros novos a cada reinício (teste de regressão em `API/testes/migracoes.test.js`).
+- Token administrativo no desktop: passou a ser gravado de forma cifrada (`safeStorage`) pelo processo principal do Electron e restaurado após fechar e reabrir o aplicativo.
+
+### Correções aplicadas nesta verificação
+
+- `API/banco/migracoes.js` e `API/iniciarBanco.js`: migração de unidade corrigida.
+- `app/windows/preload.js` e `front-end/js/admin-produtos.js`: ponte segura de sessão para o token administrativo no desktop, mantendo `sessionStorage` no navegador.
+- `app/build/windows/Agrotax.exe` e `Agrotax-Setup.exe` recompilados com as correções.
+- `Agrotax-Linux-x64.tar.gz`: permissões do lançador e dos binários estavam como `0666`; foram corrigidas para `0755` sem alterar o conteúdo. O pacote continua **sem teste de execução em Linux**.
+
+### Bloqueios externos ainda abertos
+
+1. **Render continua publicando o site estático antigo.** Em 04/12/2026 01:35 UTC, `/` devolvia a página de 24/11 (9.838 bytes), enquanto `/api/saude`, `/api/produtos`, `/produtos.html` e `/js/produtos.js` devolviam 404. O commit `09e3262` já está no GitHub, mas não houve novo deploy.
+   - No painel do Render, o serviço precisa ser **Web Service** (não Static Site), com `Root Directory = API`, `Build Command = npm install`, `Start Command = npm start` e `Health Check Path = /api/saude`.
+   - Variáveis: `NODE_ENV=production`, `NODE_VERSION=20.18.3`, `ARQUIVO_BANCO=/var/data/agrotax.db`, `CORS_ORIGIN=https://agrotax-2-0-bts.onrender.com`, `TOKEN_ADMIN` e `SAL_REGISTRO` (segredos), `DIAS_RETENCAO_REGISTROS=90`.
+   - Disco: montar `/var/data` com 1 GB. Depois, executar um novo deploy e validar as rotas acima.
+2. **Android sem assinatura de produção.** `Agrotax.apk` está assinado com certificado **Android Debug**; `Agrotax-release-unsigned.apk` e `Agrotax.aab` não têm assinatura. É necessário fornecer um keystore de produção e configurar `signingConfigs.release` antes de publicar na Play Store.
+3. **Linux sem execução real.** A estrutura do `.deb` e do `.tar.gz` foi validada (metadados, `app.asar`, URL de produção e permissões), mas não houve execução em Linux/WSL/Docker neste ambiente. Os pacotes Linux também precisam ser regerados para incorporar o `app.asar` com a correção do token.
+4. **Produção é dependência do desktop e do Android.** Ambos abrem a URL `https://agrotax-2-0-bts.onrender.com/`; enquanto o Render não servir a API e as páginas novas, os aplicativos mostram apenas o site antigo (o desktop foi testado com `AGROTAX_URL=http://localhost:3000`).
+
+### Observação ambiental do instalador Windows
+
+O instalador NSIS usa `%TEMP%` para extrair os arquivos. Neste computador, `C:` estava com apenas ~40 MB livres e a instalação falhava; com `TEMP`/`TMP` apontando para um disco com espaço, a instalação concluiu com sucesso. Isso não é um defeito do produto, mas o usuário precisa de cerca de 255 MB livres na unidade de temporários.
+
+### Git
+
+- Commit das correções: `09e3262` (`Corrige migracao de unidade e token do desktop; recompila Windows`), já enviado para `origin/main`.
+- Esta seção de verificação foi adicionada em um commit posterior de documentação.
